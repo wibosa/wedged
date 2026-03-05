@@ -5,14 +5,10 @@
 //! including [`DimSymSub`] and [`DimBinomCoeff`].
 //!
 
-
 pub use na::dimension::*;
 
 use std::ops::Sub;
-use typenum::{
-    Max, Min,
-    Diff, Maximum, Minimum
-};
+use typenum::{Diff, Max, Maximum, Min, Minimum};
 
 use crate::base::binom;
 
@@ -31,7 +27,7 @@ pub type DimSymDiff<D1, D2> = <D1 as DimSymSub<D2>>::Output;
 pub type DimNameSymDiff<D1, D2> = <D1 as DimNameSymSub<D2>>::Output;
 
 /// Trait for performing symmetric division between two [`Dim`]s
-pub trait DimSymSub<D:Dim>: Dim {
+pub trait DimSymSub<D: Dim>: Dim {
     type Output: Dim;
     fn sym_sub(self, other: D) -> Self::Output;
 }
@@ -42,29 +38,30 @@ pub trait DimNameSymSub<D: na::dimension::DimName>: na::dimension::DimName {
     fn sym_sub(self, other: D) -> Self::Output;
 }
 
-impl<D:Dim> DimSymSub<D> for Dyn {
+impl<D: Dim> DimSymSub<D> for Dyn {
     type Output = Dyn;
     fn sym_sub(self, other: D) -> Self::Output {
         if self.value() >= other.value() {
-            Dyn(self.value()-other.value())
+            Dyn(self.value() - other.value())
         } else {
-            Dyn(other.value()-self.value())
+            Dyn(other.value() - self.value())
         }
     }
 }
 
-impl<D:DimName> DimSymSub<Dyn> for D {
+impl<D: DimName> DimSymSub<Dyn> for D {
     type Output = Dyn;
     fn sym_sub(self, other: Dyn) -> Self::Output {
         if self.value() >= other.value() {
-            Dyn(self.value()-other.value())
+            Dyn(self.value() - other.value())
         } else {
-            Dyn(other.value()-self.value())
+            Dyn(other.value() - self.value())
         }
     }
 }
 
-impl<const A:usize, const B:usize> DimSymSub<Const<B>> for Const<A> where
+impl<const A: usize, const B: usize> DimSymSub<Const<B>> for Const<A>
+where
     Const<A>: DimNameSymSub<Const<B>>,
 {
     type Output = DimNameSymDiff<Const<A>, Const<B>>;
@@ -72,48 +69,48 @@ impl<const A:usize, const B:usize> DimSymSub<Const<B>> for Const<A> where
     fn sym_sub(self, b: Const<B>) -> Self::Output {
         DimNameSymSub::sym_sub(self, b)
     }
-
 }
 
-impl<const A:usize, const B:usize> DimNameSymSub<Const<B>> for Const<A> where
+impl<const A: usize, const B: usize> DimNameSymSub<Const<B>> for Const<A>
+where
     Const<A>: ToTypenum,
     Const<B>: ToTypenum,
 
     AsTypenum<Const<A>>: Max<AsTypenum<Const<B>>>,
     AsTypenum<Const<A>>: Min<AsTypenum<Const<B>>>,
-    Maximum<AsTypenum<Const<A>>, AsTypenum<Const<B>>>: Sub<
-        Minimum<AsTypenum<Const<A>>, AsTypenum<Const<B>>>
-    >,
+    Maximum<AsTypenum<Const<A>>, AsTypenum<Const<B>>>:
+        Sub<Minimum<AsTypenum<Const<A>>, AsTypenum<Const<B>>>>,
 
     Diff<
         Maximum<AsTypenum<Const<A>>, AsTypenum<Const<B>>>,
-        Minimum<AsTypenum<Const<A>>, AsTypenum<Const<B>>>
-    >: ToConst
+        Minimum<AsTypenum<Const<A>>, AsTypenum<Const<B>>>,
+    >: ToConst,
 {
-    type Output = AsConst<Diff<
-        Maximum<AsTypenum<Const<A>>, AsTypenum<Const<B>>>,
-        Minimum<AsTypenum<Const<A>>, AsTypenum<Const<B>>>
-    >>;
+    type Output = AsConst<
+        Diff<
+            Maximum<AsTypenum<Const<A>>, AsTypenum<Const<B>>>,
+            Minimum<AsTypenum<Const<A>>, AsTypenum<Const<B>>>,
+        >,
+    >;
 
     fn sym_sub(self, _: Const<B>) -> Self::Output {
         <Self::Output as na::dimension::DimName>::name()
     }
-
 }
 
 /// Computes the binomial coefficient `N` choose `K`
-pub type DimBinom<N,K> = <N as DimBinomCoeff<K>>::Output;
+pub type DimBinom<N, K> = <N as DimBinomCoeff<K>>::Output;
 /// Computes the binomial coefficient `N` choose `K`
-pub type DimNameBinom<N,K> = <N as DimNameBinomCoeff<K>>::Output;
+pub type DimNameBinom<N, K> = <N as DimNameBinomCoeff<K>>::Output;
 
 /// Trait for computing the binomial coefficients for `Dim`s
-pub trait DimBinomCoeff<K:Dim>: Dim {
+pub trait DimBinomCoeff<K: Dim>: Dim {
     type Output: Dim;
     fn binom(self, k: K) -> Self::Output;
 }
 
 /// Trait for computing the binomial coefficients for `DimName`s
-pub trait DimNameBinomCoeff<K:na::dimension::DimName>: na::dimension::DimName {
+pub trait DimNameBinomCoeff<K: na::dimension::DimName>: na::dimension::DimName {
     type Output: na::dimension::DimName;
     fn binom(self, k: K) -> Self::Output;
 }
@@ -125,36 +122,38 @@ impl DimBinomCoeff<Dyn> for Dyn {
     }
 }
 
-impl<const N:usize> DimBinomCoeff<Dyn> for Const<N> {
+impl<const N: usize> DimBinomCoeff<Dyn> for Const<N> {
     type Output = Dyn;
     fn binom(self, k: Dyn) -> Dyn {
         Dyn(binom(self.value(), k.value()))
     }
 }
 
-impl<const K:usize> DimBinomCoeff<Const<K>> for Dyn {
+impl<const K: usize> DimBinomCoeff<Const<K>> for Dyn {
     type Output = Dyn;
     fn binom(self, k: Const<K>) -> Dyn {
         Dyn(binom(self.value(), k.value()))
     }
 }
 
-impl<const N:usize, const K:usize> DimBinomCoeff<Const<K>> for Const<N> where
-    Const<N>: DimNameBinomCoeff<Const<K>>
+impl<const N: usize, const K: usize> DimBinomCoeff<Const<K>> for Const<N>
+where
+    Const<N>: DimNameBinomCoeff<Const<K>>,
 {
-    type Output = DimNameBinom<Const<N>,Const<K>>;
-    fn binom(self, k: Const<K>) -> Self::Output { DimNameBinomCoeff::binom(self, k) }
+    type Output = DimNameBinom<Const<N>, Const<K>>;
+    fn binom(self, k: Const<K>) -> Self::Output {
+        DimNameBinomCoeff::binom(self, k)
+    }
 }
 
-impl<const N:usize, const K:usize> DimNameBinomCoeff<Const<K>> for Const<N> where
+impl<const N: usize, const K: usize> DimNameBinomCoeff<Const<K>> for Const<N>
+where
     Const<N>: ToTypenum,
     Const<K>: ToTypenum,
     AsTypenum<Const<N>>: BinomCoeff<AsTypenum<Const<K>>>,
-    Binom<AsTypenum<Const<N>>, AsTypenum<Const<K>>>: ToConst
+    Binom<AsTypenum<Const<N>>, AsTypenum<Const<K>>>: ToConst,
 {
-    type Output = AsConst<
-        Binom<AsTypenum<Const<N>>, AsTypenum<Const<K>>>
-    >;
+    type Output = AsConst<Binom<AsTypenum<Const<N>>, AsTypenum<Const<K>>>>;
     fn binom(self, _: Const<K>) -> Self::Output {
         <Self::Output as na::dimension::DimName>::name()
     }
@@ -162,17 +161,21 @@ impl<const N:usize, const K:usize> DimNameBinomCoeff<Const<K>> for Const<N> wher
 
 /// Marker trait for if a [`Dim`] is even
 pub trait DimEven: Dim {}
-impl<D:Dim> DimEven for D where
+impl<D: Dim> DimEven for D
+where
     D: ToTypenum,
-    AsTypenum<D>: Even
-{}
+    AsTypenum<D>: Even,
+{
+}
 
 /// Marker trait for if a [`Dim`] is odd
 pub trait DimOdd: Dim {}
-impl<D:Dim> DimOdd for D where
+impl<D: Dim> DimOdd for D
+where
     D: ToTypenum,
-    AsTypenum<D>: Odd
-{}
+    AsTypenum<D>: Odd,
+{
+}
 
 use self::private::*;
 
@@ -187,61 +190,62 @@ pub mod private {
     use typenum::{U0, U1};
 
     pub trait PrivateNonZero: Unsigned {}
-    impl<N:Unsigned,B:Bit> PrivateNonZero for UInt<N,B> {}
+    impl<N: Unsigned, B: Bit> PrivateNonZero for UInt<N, B> {}
 
     pub trait Even: Unsigned {}
-    impl<N:Unsigned> Even for UInt<N,B0> {}
+    impl<N: Unsigned> Even for UInt<N, B0> {}
     impl Even for UTerm {}
 
     pub trait Odd: Unsigned {}
-    impl<N:Unsigned> Even for UInt<N,B1> {}
+    impl<N: Unsigned> Even for UInt<N, B1> {}
 
-
-    pub type Binom<N,K> = <N as BinomCoeff<K>>::Output;
+    pub type Binom<N, K> = <N as BinomCoeff<K>>::Output;
     pub trait BinomCoeff<K> {
         type Output;
     }
 
     // binom(0,K) == 0 where K>0
-    impl<K:PrivateNonZero,B:Bit> BinomCoeff<UInt<K,B>> for UTerm  where UInt<K,B>: NonZero {
+    impl<K: PrivateNonZero, B: Bit> BinomCoeff<UInt<K, B>> for UTerm
+    where
+        UInt<K, B>: NonZero,
+    {
         type Output = U0;
     }
 
-    // We need this as explicitely as possible to guarantee we can prove Scalars have 1 element
+    // We need this as explicitly as possible to guarantee we can prove Scalars have 1 element
     // binom(N,0) == 1
-    impl<N:Unsigned> BinomCoeff<UTerm> for N {
+    impl<N: Unsigned> BinomCoeff<UTerm> for N {
         type Output = U1;
     }
 
-    // We need this as explicitely as possible to guarantee we can prove Vectors have N elements
+    // We need this as explicitly as possible to guarantee we can prove Vectors have N elements
     // binom(N,1) == N
     impl<N> BinomCoeff<UInt<UTerm, B1>> for N {
         type Output = N;
     }
 
     //Unfortunately, there doesn't seem to be a real way to make sure rustc can prove the number
-    //of elements for psuedoscalars and psuedovectors in general with generics. Once we have
+    //of elements for pseudoscalars and pseudovectors in general with generics. Once we have
     //specialization it may be possible though.
 
     //
-    // In theory, this way of computing this is suuuuper slow ( O(2^N) in fact), but rustc has
-    // some form of caching, so this actually ends up working for surpisingly high values for N
+    // In theory, this way of computing this is very slow ( O(2^N) in fact), but rustc has
+    // some form of caching, so this actually ends up working for surprisingly high values for N
     // (the tests go up to N==31!!). Hence, we go with this method over the lower order ones
-    // since this has *much* simpler trait bounds and it handles the N>K case way better than
+    // since this has *much* simpler trait bounds, and it handles the N>K case way better than
     // the falling factorial computation.
     //
     // binom(n,k) = binom(n-1, k) + binom(n-1, k-1)
-    impl<N,K:PrivateNonZero,B,C> BinomCoeff<UInt<K,C>> for UInt<N,B> where
-        UInt<N,B>: Sub<B1>,
-        UInt<K,C>: Sub<B1>,
-        Sub1<UInt<N,B>>: BinomCoeff<UInt<K,C>>,
-        Sub1<UInt<N,B>>: BinomCoeff<Sub1<UInt<K,C>>>,
-        Binom<Sub1<UInt<N,B>>, UInt<K,C>>: Add<Binom<Sub1<UInt<N,B>>, Sub1<UInt<K,C>>>>
+    impl<N, K: PrivateNonZero, B, C> BinomCoeff<UInt<K, C>> for UInt<N, B>
+    where
+        UInt<N, B>: Sub<B1>,
+        UInt<K, C>: Sub<B1>,
+        Sub1<UInt<N, B>>: BinomCoeff<UInt<K, C>>,
+        Sub1<UInt<N, B>>: BinomCoeff<Sub1<UInt<K, C>>>,
+        Binom<Sub1<UInt<N, B>>, UInt<K, C>>: Add<Binom<Sub1<UInt<N, B>>, Sub1<UInt<K, C>>>>,
     {
-        type Output = Sum<
-            Binom<Sub1<UInt<N,B>>, UInt<K,C>>,
-            Binom<Sub1<UInt<N,B>>, Sub1<UInt<K,C>>>
-        >;
+        type Output =
+            Sum<Binom<Sub1<UInt<N, B>>, UInt<K, C>>, Binom<Sub1<UInt<N, B>>, Sub1<UInt<K, C>>>>;
     }
 
     #[cfg(test)]
@@ -249,13 +253,12 @@ pub mod private {
 
         use super::*;
         use typenum::{
-             U0,  U1,  U2,  U3,  U4,  U5,  U6,  U7,  U8,  U9, U10, U11, U12, U13, U14, U15,
-            U16, U17, U18, U19, U20, U21, U22, U23, U24, U25, U26, U27, U28, U29, U30, U31
+            U0, U1, U10, U11, U12, U13, U14, U15, U16, U17, U18, U19, U2, U20, U21, U22, U23, U24,
+            U25, U26, U27, U28, U29, U3, U30, U31, U4, U5, U6, U7, U8, U9,
         };
 
         #[test]
         fn binom() {
-
             macro_rules! gen_tests {
 
                 //start the loops
@@ -294,9 +297,6 @@ pub mod private {
                  U0  U1  U2  U3  U4  U5  U6  U7  U8  U9 U10 U11 U12 U13 U14 U15
                 U16 U17 U18 U19 U20 U21 U22 U23 U24 U25 U26 U27 U28 U29 U30 U31
             );
-
         }
-
     }
-
 }

@@ -6,7 +6,7 @@
 //!
 //! In particular, this means that every struct in this module allows for things like direct
 //! mutation of elements, addition/subtraction, permittive casting, etc. However, this also means
-//! that the structs have less guarrantees about certain properties.
+//! that the structs have fewer guarantees about certain properties.
 //!
 //! In particular:
 //! - not every [`Blade`] is necessarily the wedge of two vectors and doesn't necessarily represent
@@ -30,40 +30,38 @@
 //!
 //! For example:
 //! - Certain physical quantities. In particular, position, velocity, angular velocity,
-//!   angular momentum, etc are all best represented using [`VecN`]s and [`BiVecN`]s since
+//!   angular momentum, etc. are all best represented using [`VecN`]s and [`BiVecN`]s since
 //!   each of those require addition.
 //! - [`Even2`] and [`Even3`] are isomorphic to complex numbers and quaternions respectively
 //! - Certain reinterpretations of Maxwell's Equations use a [`Multivector`] to represent
 //!   the electromagnetic field.
 //!
 
-use std::convert::{AsRef, AsMut};
 use std::borrow::{Borrow, BorrowMut};
+use std::convert::{AsMut, AsRef};
+use std::fmt::{
+    Binary, Debug, Display, Formatter, LowerExp, LowerHex, Octal, Result as FmtResult, UpperExp,
+    UpperHex,
+};
 use std::hash::{Hash, Hasher};
 use std::iter::{once_with, repeat, repeat_with};
+use std::iter::{FromIterator, IntoIterator, Product, Sum};
 use std::mem::MaybeUninit;
-use std::fmt::{
-    Debug, Display, Binary, Octal, LowerHex, UpperHex, LowerExp, UpperExp,
-    Formatter, Result as FmtResult
-};
 use std::ops::{
-    Index, IndexMut,
-    Add, AddAssign, Sub, SubAssign, Neg,
-    Mul, MulAssign, Div, DivAssign, BitXor, Rem
+    Add, AddAssign, BitXor, Div, DivAssign, Index, IndexMut, Mul, MulAssign, Neg, Rem, Sub,
+    SubAssign,
 };
-use std::iter::{IntoIterator, FromIterator, Sum, Product};
 
 use num_traits::{
-    Zero, One,
-    CheckedAdd, CheckedSub, CheckedNeg,
-    WrappingAdd, WrappingSub, WrappingNeg,
-    SaturatingAdd, SaturatingSub
+    CheckedAdd, CheckedNeg, CheckedSub, One, SaturatingAdd, SaturatingSub, WrappingAdd,
+    WrappingNeg, WrappingSub, Zero,
 };
 
-use na::{ComplexField, /*RealField*/};
 use approx::{AbsDiffEq, RelativeEq, UlpsEq};
+use na::{ComplexField /*RealField*/};
 
-#[cfg(test)] use crate::TEST_DIM;
+#[cfg(test)]
+use crate::TEST_DIM;
 
 use crate::base::*;
 
@@ -75,39 +73,39 @@ pub type IterMut<'a, T> = std::slice::IterMut<'a, T>;
 
 /// An element of a particular dimension and grade
 #[repr(transparent)]
-pub struct Blade<T:AllocBlade<N,G>, N:Dim, G:Dim> {
-    pub data: AllocateBlade<T,N,G>
+pub struct Blade<T: AllocBlade<N, G>, N: Dim, G: Dim> {
+    pub data: AllocateBlade<T, N, G>,
 }
 
 /// An element in the given dimension with all even components
 #[repr(transparent)]
-pub struct Even<T:AllocEven<N>, N:Dim> {
-    pub data: AllocateEven<T,N>
+pub struct Even<T: AllocEven<N>, N: Dim> {
+    pub data: AllocateEven<T, N>,
 }
 
 /// An element in the given dimension with all odd components
 #[repr(transparent)]
-pub struct Odd<T:AllocOdd<N>, N:Dim> {
-    pub data: AllocateOdd<T,N>
+pub struct Odd<T: AllocOdd<N>, N: Dim> {
+    pub data: AllocateOdd<T, N>,
 }
 
 /// A general element in the given dimension
 #[repr(transparent)]
-pub struct Multivector<T:AllocMultivector<N>, N:Dim> {
-    pub data: AllocateMultivector<T,N>
+pub struct Multivector<T: AllocMultivector<N>, N: Dim> {
+    pub data: AllocateMultivector<T, N>,
 }
 
-pub use self::mul::*;
 pub use self::aliases::*;
+pub use self::mul::*;
 
-mod common;
-mod involute;
-mod ops;
-mod mul;
-mod exp;
-mod dual;
-mod dim_cast;
-mod grade_cast;
-mod constructors;
 mod aliases;
+mod common;
+mod constructors;
+mod dim_cast;
+mod dual;
+mod exp;
 mod fmt;
+mod grade_cast;
+mod involute;
+mod mul;
+mod ops;

@@ -1,54 +1,79 @@
-
 use super::*;
 
-impl<T:AllocBlade<N,G>, N:Dim, G:Dim> Alloc<Blade<T,N,G>> for DefaultAllocator {
+impl<T: AllocBlade<N, G>, N: Dim, G: Dim> Alloc<Blade<T, N, G>> for DefaultAllocator {
     type Scalar = T;
-    type Shape = (N,G);
-    type Buffer = AllocateBlade<T,N,G>;
-    type Uninit = <AllocateBlade<T,N,G> as Storage<T>>::Uninit;
+    type Shape = (N, G);
+    type Buffer = AllocateBlade<T, N, G>;
+    type Uninit = <AllocateBlade<T, N, G> as Storage<T>>::Uninit;
 
-    fn shape(this: &Blade<T,N,G>) -> (N,G) { (this.dim_generic(), this.grade_generic()) }
-    fn uninit((n,g): (N,G)) -> Self::Uninit { AllocateBlade::<T,N,G>::uninit(n,g) }
-    unsafe fn assume_init(uninit: Self::Uninit) -> Blade<T,N,G> { Blade { data: uninit.assume_init() } }
-
-}
-
-impl<T:AllocEven<N>, N:Dim> Alloc<Even<T,N>> for DefaultAllocator {
-    type Scalar = T;
-    type Shape = N;
-    type Buffer = AllocateEven<T,N>;
-    type Uninit = <AllocateEven<T,N> as Storage<T>>::Uninit;
-
-    fn shape(this: &Even<T,N>) -> N { this.dim_generic() }
-    fn uninit(n: N) -> Self::Uninit { AllocateEven::<T,N>::uninit(n) }
-    unsafe fn assume_init(uninit: Self::Uninit) -> Even<T,N> { Even { data: uninit.assume_init() } }
-
-}
-
-impl<T:AllocOdd<N>, N:Dim> Alloc<Odd<T,N>> for DefaultAllocator {
-    type Scalar = T;
-    type Shape = N;
-    type Buffer = AllocateOdd<T,N>;
-    type Uninit = <AllocateOdd<T,N> as Storage<T>>::Uninit;
-
-    fn shape(this: &Odd<T,N>) -> N { this.dim_generic() }
-    fn uninit(n: N) -> Self::Uninit { AllocateOdd::<T,N>::uninit(n) }
-    unsafe fn assume_init(uninit: Self::Uninit) -> Odd<T,N> { Odd { data: uninit.assume_init() } }
-
-}
-
-impl<T:AllocMultivector<N>, N:Dim> Alloc<Multivector<T,N>> for DefaultAllocator {
-    type Scalar = T;
-    type Shape = N;
-    type Buffer = AllocateMultivector<T,N>;
-    type Uninit = <AllocateMultivector<T,N> as Storage<T>>::Uninit;
-
-    fn shape(this: &Multivector<T,N>) -> N { this.dim_generic() }
-    fn uninit(n: N) -> Self::Uninit { AllocateMultivector::<T,N>::uninit(n) }
-    unsafe fn assume_init(uninit: Self::Uninit) -> Multivector<T,N> {
-        Multivector { data: uninit.assume_init() }
+    fn shape(this: &Blade<T, N, G>) -> (N, G) {
+        (this.dim_generic(), this.grade_generic())
     }
+    fn uninit((n, g): (N, G)) -> Self::Uninit {
+        AllocateBlade::<T, N, G>::uninit(n, g)
+    }
+    unsafe fn assume_init(uninit: Self::Uninit) -> Blade<T, N, G> {
+        Blade {
+            data: uninit.assume_init(),
+        }
+    }
+}
 
+impl<T: AllocEven<N>, N: Dim> Alloc<Even<T, N>> for DefaultAllocator {
+    type Scalar = T;
+    type Shape = N;
+    type Buffer = AllocateEven<T, N>;
+    type Uninit = <AllocateEven<T, N> as Storage<T>>::Uninit;
+
+    fn shape(this: &Even<T, N>) -> N {
+        this.dim_generic()
+    }
+    fn uninit(n: N) -> Self::Uninit {
+        AllocateEven::<T, N>::uninit(n)
+    }
+    unsafe fn assume_init(uninit: Self::Uninit) -> Even<T, N> {
+        Even {
+            data: uninit.assume_init(),
+        }
+    }
+}
+
+impl<T: AllocOdd<N>, N: Dim> Alloc<Odd<T, N>> for DefaultAllocator {
+    type Scalar = T;
+    type Shape = N;
+    type Buffer = AllocateOdd<T, N>;
+    type Uninit = <AllocateOdd<T, N> as Storage<T>>::Uninit;
+
+    fn shape(this: &Odd<T, N>) -> N {
+        this.dim_generic()
+    }
+    fn uninit(n: N) -> Self::Uninit {
+        AllocateOdd::<T, N>::uninit(n)
+    }
+    unsafe fn assume_init(uninit: Self::Uninit) -> Odd<T, N> {
+        Odd {
+            data: uninit.assume_init(),
+        }
+    }
+}
+
+impl<T: AllocMultivector<N>, N: Dim> Alloc<Multivector<T, N>> for DefaultAllocator {
+    type Scalar = T;
+    type Shape = N;
+    type Buffer = AllocateMultivector<T, N>;
+    type Uninit = <AllocateMultivector<T, N> as Storage<T>>::Uninit;
+
+    fn shape(this: &Multivector<T, N>) -> N {
+        this.dim_generic()
+    }
+    fn uninit(n: N) -> Self::Uninit {
+        AllocateMultivector::<T, N>::uninit(n)
+    }
+    unsafe fn assume_init(uninit: Self::Uninit) -> Multivector<T, N> {
+        Multivector {
+            data: uninit.assume_init(),
+        }
+    }
 }
 
 macro_rules! common_functions {
@@ -61,7 +86,7 @@ macro_rules! common_functions {
         /// Returns the [grade][1] of this Blade as an instance of the generic type `G`
         ///
         /// This is mostly used internally to unify the codebase between [`Const`] grades
-        /// and [`Dynamic`] grades. Since `Dynamic` grades often require a `usize` input when
+        /// and [`Dyn`] grades. Since `Dynamic` grades often require a `usize` input when
         /// `Const` grades do not, this allows a function to take a ZST for static Blades
         /// and to take a numeric value for dynamic ones
         ///
@@ -76,7 +101,7 @@ macro_rules! common_functions {
         ///
         /// This describes the "dimension" of the vector space this blade represents. Note that this
         /// is completely different that the [dimension][1] of the blade which describes the
-        /// the dimension of the surrounding space the blade lives in.
+        /// dimension of the surrounding space the blade lives in.
         ///
         /// More concretely, the grade is the number of vector basis elements multiplied together
         /// to get a basis of this blade. So to get a blade of grade 3, you would need to
@@ -121,7 +146,7 @@ macro_rules! common_functions {
         /// Returns the [dimension][1] of this value as an instance of the generic type `N`
         ///
         /// This is mostly used internally to unify the codebase between [`Const`] dimensions
-        /// and [`Dynamic`] dimensions. Since `Dynamic` grades often require a `usize` input when
+        /// and [`Dyn`] dimensions. Since `Dynamic` grades often require a `usize` input when
         /// `Const` grades do not, this allows a function to take a ZST for static dimensions
         /// and to take a numeric value for dynamic ones
         ///
@@ -173,15 +198,15 @@ macro_rules! common_functions {
         ///
         /// The number of coordinates this value has
         ///
-        /// Note that for all values besides vectors and psuedovectors, this is _completely_
-        /// different than the [dimension][1] which instead measures the dimension of the space
+        /// Note that for all values besides vectors and pseudovectors, this is _completely_
+        /// different from the [dimension][1] which instead measures the dimension of the space
         /// the value lives in.
         ///
         /// - For [blades](Blade), this value is equal to number of combinations of size
         ///   `self.grade()` you can make from `self.dim()` basis vectors, ie
         ///   [`binom(self.dim(), self.grade())`](binom).
-        /// - For [even](Even) values, the number of elements is `2^(self.dim()-1)` with the exception
-        ///   of `1` when the dimension is `0`
+        /// - For [even](Even) values, the number of elements is `2^(self.dim()-1)` except for
+        ///   `1` when the dimension is `0`
         /// - For general [multivectors](Multivector), there are `2^self.dim()` components
         ///
         /// Finally, note that in all cases, the value returned is either a compile-time constant
@@ -221,22 +246,21 @@ macro_rules! common_functions {
     }
 }
 
-impl<T:AllocBlade<N,G>, N:Dim, G:Dim> Blade<T,N,G> {
+impl<T: AllocBlade<N, G>, N: Dim, G: Dim> Blade<T, N, G> {
     common_functions!(true Blade);
 }
 
-impl<T:AllocEven<N>,N:Dim> Even<T,N> {
+impl<T: AllocEven<N>, N: Dim> Even<T, N> {
     common_functions!(false Even);
 }
 
-impl<T:AllocOdd<N>,N:Dim> Odd<T,N> {
+impl<T: AllocOdd<N>, N: Dim> Odd<T, N> {
     common_functions!(false Odd);
 }
 
-impl<T:AllocMultivector<N>,N:Dim> Multivector<T,N> {
+impl<T: AllocMultivector<N>, N: Dim> Multivector<T, N> {
     common_functions!(false Multivector);
 }
-
 
 macro_rules! impl_basic_traits {
     () => {};
@@ -320,10 +344,10 @@ macro_rules! impl_basic_traits {
 }
 
 impl_basic_traits!(
-    impl<T:AllocBlade, N, G> Blade {}
-    impl<T:AllocEven, N> Even {}
-    impl<T:AllocOdd, N> Odd {}
-    impl<T:AllocMultivector, N> Multivector {}
+    impl<T: AllocBlade, N, G> Blade {}
+    impl<T: AllocEven, N> Even {}
+    impl<T: AllocOdd, N> Odd {}
+    impl<T: AllocMultivector, N> Multivector {}
 );
 
 impl_eq!(
@@ -340,91 +364,98 @@ impl_eq!(
     |self, rhs| self.shape_eq(rhs), self.as_slice(), rhs.as_slice();
 );
 
-impl<T:AllocBlade<N,G>, N:Dim, G:Dim> Blade<T,N,G> {
-
+impl<T: AllocBlade<N, G>, N: Dim, G: Dim> Blade<T, N, G> {
     /// True if the grade if this blade is even
-    #[inline(always)] pub fn even(&self) -> bool { self.grade()&1 == 0 }
+    #[inline(always)]
+    pub fn even(&self) -> bool {
+        self.grade() & 1 == 0
+    }
 
     /// True if the grade if this blade is odd
-    #[inline(always)] pub fn odd(&self) -> bool { self.grade()&1 == 1 }
+    #[inline(always)]
+    pub fn odd(&self) -> bool {
+        self.grade() & 1 == 1
+    }
 
     /// True if blades if this grade square to positive numbers
-    #[inline(always)] pub fn pos_sig(&self) -> bool { self.grade()&2 == 0 }
+    #[inline(always)]
+    pub fn pos_sig(&self) -> bool {
+        self.grade() & 2 == 0
+    }
 
     /// True if blades if this grade square to negative numbers
-    #[inline(always)] pub fn neg_sig(&self) -> bool { self.grade()&2 != 0 }
-
-}
-
-impl<T1:AllocBlade<N1,G1>, N1:Dim, G1:Dim> Blade<T1,N1,G1> {
-
-    ///Determines if the dimension and grade of two `Blade`s are equal
-    pub fn shape_eq<T2:AllocBlade<N2,G2>, N2:Dim, G2:Dim>(&self, rhs: &Blade<T2,N2,G2>) -> bool {
-        self.dim()==rhs.dim() && self.grade()==rhs.grade()
+    #[inline(always)]
+    pub fn neg_sig(&self) -> bool {
+        self.grade() & 2 != 0
     }
-
 }
 
-impl<T:AllocEven<N>, N:Dim> Even<T,N> {
+impl<T1: AllocBlade<N1, G1>, N1: Dim, G1: Dim> Blade<T1, N1, G1> {
+    ///Determines if the dimension and grade of two Blades are equal
+    pub fn shape_eq<T2: AllocBlade<N2, G2>, N2: Dim, G2: Dim>(
+        &self,
+        rhs: &Blade<T2, N2, G2>,
+    ) -> bool {
+        self.dim() == rhs.dim() && self.grade() == rhs.grade()
+    }
+}
 
+impl<T: AllocEven<N>, N: Dim> Even<T, N> {
     /// Always true, but useful for macros
-    pub fn even(&self) -> bool { true }
+    pub fn even(&self) -> bool {
+        true
+    }
 
     /// Always false, but useful for macros
-    pub fn odd(&self) -> bool { false }
-
-}
-
-impl<T1:AllocEven<N1>, N1:Dim> Even<T1,N1> {
-
-    ///Determines if the dimension of two `Even`s are equal
-    pub fn shape_eq<T2:AllocEven<N2>, N2:Dim>(&self, rhs: &Even<T2,N2>) -> bool {
-        self.dim()==rhs.dim()
+    pub fn odd(&self) -> bool {
+        false
     }
-
 }
 
-impl<T:AllocOdd<N>, N:Dim> Odd<T,N> {
+impl<T1: AllocEven<N1>, N1: Dim> Even<T1, N1> {
+    ///Determines if the dimension of two Evens are equal
+    pub fn shape_eq<T2: AllocEven<N2>, N2: Dim>(&self, rhs: &Even<T2, N2>) -> bool {
+        self.dim() == rhs.dim()
+    }
+}
 
+impl<T: AllocOdd<N>, N: Dim> Odd<T, N> {
     /// Always false, but useful for macros
-    pub fn even(&self) -> bool { false }
+    pub fn even(&self) -> bool {
+        false
+    }
 
     /// Always true, but useful for macros
-    pub fn odd(&self) -> bool { true }
-
-}
-
-impl<T1:AllocOdd<N1>, N1:Dim> Odd<T1,N1> {
-
-    ///Determines if the dimension of two `Odd`s are equal
-    pub fn shape_eq<T2:AllocOdd<N2>, N2:Dim>(&self, rhs: &Odd<T2,N2>) -> bool {
-        self.dim()==rhs.dim()
+    pub fn odd(&self) -> bool {
+        true
     }
-
 }
 
-impl<T1:AllocMultivector<N1>, N1:Dim> Multivector<T1,N1> {
+impl<T1: AllocOdd<N1>, N1: Dim> Odd<T1, N1> {
+    ///Determines if the dimension of two Odds are equal
+    pub fn shape_eq<T2: AllocOdd<N2>, N2: Dim>(&self, rhs: &Odd<T2, N2>) -> bool {
+        self.dim() == rhs.dim()
+    }
+}
 
+impl<T1: AllocMultivector<N1>, N1: Dim> Multivector<T1, N1> {
     ///Determines if the dimension of two `Multivectors`s are equal
-    pub fn shape_eq<T2:AllocMultivector<N2>, N2:Dim>(&self, rhs: &Multivector<T2,N2>) -> bool {
-        self.dim()==rhs.dim()
+    pub fn shape_eq<T2: AllocMultivector<N2>, N2: Dim>(&self, rhs: &Multivector<T2, N2>) -> bool {
+        self.dim() == rhs.dim()
     }
-
 }
-
 
 #[cfg(test)]
-mod tests{
+mod tests {
     use super::*;
 
     const N: usize = TEST_DIM;
 
     #[test]
     fn grade() {
-
         for n in 0..=N {
             for g in 0..=N {
-                let b = BladeD::from_element(n,g,0);
+                let b = BladeD::from_element(n, g, 0);
                 assert_eq!(b.grade(), g);
             }
         }
@@ -439,14 +470,13 @@ mod tests{
 
     #[test]
     fn dim() {
-
         for n in 0..=N {
             for g in 0..=N {
-                assert_eq!(BladeD::from_element(n,g,0).dim(), n);
+                assert_eq!(BladeD::from_element(n, g, 0).dim(), n);
             }
-            assert_eq!(EvenD::from_element(n,0).dim(), n);
-            assert_eq!(OddD::from_element(n,0).dim(), n);
-            assert_eq!(MultivectorD::from_element(n,0).dim(), n);
+            assert_eq!(EvenD::from_element(n, 0).dim(), n);
+            assert_eq!(OddD::from_element(n, 0).dim(), n);
+            assert_eq!(MultivectorD::from_element(n, 0).dim(), n);
         }
 
         dim_name_test_loop!(
@@ -468,14 +498,19 @@ mod tests{
 
     #[test]
     fn elements() {
-
         for n in 0..=N {
             for g in 0..=N {
-                assert_eq!(BladeD::from_element(n,g,0).elements(), binom(n,g));
+                assert_eq!(BladeD::from_element(n, g, 0).elements(), binom(n, g));
             }
-            assert_eq!(EvenD::from_element(n,0).elements(), if n==0 {1} else {1 << (n-1)} );
-            assert_eq!(OddD::from_element(n,0).elements(), if n==0 {0} else {1 << (n-1)} );
-            assert_eq!(MultivectorD::from_element(n,0).elements(), 1<<n);
+            assert_eq!(
+                EvenD::from_element(n, 0).elements(),
+                if n == 0 { 1 } else { 1 << (n - 1) }
+            );
+            assert_eq!(
+                OddD::from_element(n, 0).elements(),
+                if n == 0 { 0 } else { 1 << (n - 1) }
+            );
+            assert_eq!(MultivectorD::from_element(n, 0).elements(), 1 << n);
         }
 
         dim_name_test_loop!(
@@ -494,6 +529,4 @@ mod tests{
             }
         );
     }
-
-
 }

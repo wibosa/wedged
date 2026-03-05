@@ -1,4 +1,3 @@
-
 use super::*;
 
 #[derive(Clone, Copy, Debug)]
@@ -6,120 +5,151 @@ pub(crate) enum Subspace {
     Blade(usize, usize),
     Even(usize),
     Odd(usize),
-    Full(usize)
+    Full(usize),
 }
 
 impl Subspace {
     #[allow(dead_code)]
     pub(crate) fn dim(&self) -> usize {
         match self {
-            Self::Blade(n,_) => *n,
+            Self::Blade(n, _) => *n,
             Self::Even(n) => *n,
             Self::Odd(n) => *n,
-            Self::Full(n) => *n
+            Self::Full(n) => *n,
         }
     }
 }
 
-pub(crate) trait MultivectorSrc:IntoIterator {
-
+pub(crate) trait MultivectorSrc: IntoIterator {
     type Scalar;
     type Dim: Dim;
     type Shape: Copy;
 
-    #[allow(dead_code)] fn dim(&self) -> Self::Dim;
+    #[allow(dead_code)]
+    fn dim(&self) -> Self::Dim;
     fn elements(&self) -> usize;
     fn subspace(&self) -> Subspace;
     fn shape(&self) -> Self::Shape;
 
-    fn get(&self, i:usize) -> &Self::Scalar;
-    fn basis(&self, i:usize) -> BasisBlade;
+    fn get(&self, i: usize) -> &Self::Scalar;
+    fn basis(&self, i: usize) -> BasisBlade;
 }
 
 pub(crate) trait MultivectorDst: MultivectorSrc {
-
     type Uninit: UninitStorage<Self::Scalar>;
 
     fn subspace_of(shape: Self::Shape) -> Subspace;
 
     fn uninit(shape: Self::Shape) -> Self::Uninit;
-    unsafe fn assume_init(uninit:Self::Uninit) -> Self;
+    unsafe fn assume_init(uninit: Self::Uninit) -> Self;
 
-    #[allow(dead_code)] fn set(&mut self, i:usize, x: Self::Scalar);
-    fn index_of(basis:BasisBlade, shape:Self::Shape) -> Option<(usize, bool)>;
-
+    #[allow(dead_code)]
+    fn set(&mut self, i: usize, x: Self::Scalar);
+    fn index_of(basis: BasisBlade, shape: Self::Shape) -> Option<(usize, bool)>;
 }
 
-impl<T:AllocBlade<N,G>, N:Dim, G:Dim> MultivectorSrc for Blade<T,N,G> {
-
+impl<T: AllocBlade<N, G>, N: Dim, G: Dim> MultivectorSrc for Blade<T, N, G> {
     type Scalar = T;
     type Dim = N;
-    type Shape = (N,G);
+    type Shape = (N, G);
 
-    fn dim(&self) -> N { self.dim_generic() }
-    fn subspace(&self) -> Subspace { Subspace::Blade(Blade::dim(self), self.grade()) }
-    fn elements(&self) -> usize { Blade::elements(self) }
-    fn shape(&self) -> (N,G) { (self.dim_generic(), self.grade_generic()) }
+    fn dim(&self) -> N {
+        self.dim_generic()
+    }
+    fn elements(&self) -> usize {
+        Blade::elements(self)
+    }
+    fn subspace(&self) -> Subspace {
+        Subspace::Blade(Blade::dim(self), self.grade())
+    }
+    fn shape(&self) -> (N, G) {
+        (self.dim_generic(), self.grade_generic())
+    }
 
-    fn get(&self, i:usize) -> &T { &self[i] }
-    fn basis(&self, i:usize) -> BasisBlade {
+    fn get(&self, i: usize) -> &T {
+        &self[i]
+    }
+    fn basis(&self, i: usize) -> BasisBlade {
         BasisBlade::basis_blade(Blade::dim(self), self.grade(), i)
     }
-
 }
 
-impl<T:AllocEven<N>, N:Dim> MultivectorSrc for Even<T,N> {
-
+impl<T: AllocEven<N>, N: Dim> MultivectorSrc for Even<T, N> {
     type Scalar = T;
     type Dim = N;
     type Shape = N;
 
-    fn dim(&self) -> N { self.dim_generic() }
-    fn subspace(&self) -> Subspace { Subspace::Even(Even::dim(self)) }
-    fn elements(&self) -> usize { Even::elements(self) }
-    fn shape(&self) -> N { self.dim_generic() }
+    fn dim(&self) -> N {
+        self.dim_generic()
+    }
+    fn elements(&self) -> usize {
+        Even::elements(self)
+    }
+    fn subspace(&self) -> Subspace {
+        Subspace::Even(Even::dim(self))
+    }
+    fn shape(&self) -> N {
+        self.dim_generic()
+    }
 
-    fn get(&self, i:usize) -> &T { &self[i] }
-    fn basis(&self, i:usize) -> BasisBlade {
+    fn get(&self, i: usize) -> &T {
+        &self[i]
+    }
+    fn basis(&self, i: usize) -> BasisBlade {
         BasisBlade::basis_even(Even::dim(self), i)
     }
-
 }
 
-impl<T:AllocOdd<N>, N:Dim> MultivectorSrc for Odd<T,N> {
-
+impl<T: AllocOdd<N>, N: Dim> MultivectorSrc for Odd<T, N> {
     type Scalar = T;
     type Dim = N;
     type Shape = N;
 
-    fn dim(&self) -> N { self.dim_generic() }
-    fn subspace(&self) -> Subspace { Subspace::Odd(Odd::dim(self)) }
-    fn elements(&self) -> usize { Odd::elements(self) }
-    fn shape(&self) -> N { self.dim_generic() }
+    fn dim(&self) -> N {
+        self.dim_generic()
+    }
+    fn elements(&self) -> usize {
+        Odd::elements(self)
+    }
+    fn subspace(&self) -> Subspace {
+        Subspace::Odd(Odd::dim(self))
+    }
+    fn shape(&self) -> N {
+        self.dim_generic()
+    }
 
-    fn get(&self, i:usize) -> &T { &self[i] }
-    fn basis(&self, i:usize) -> BasisBlade {
+    fn get(&self, i: usize) -> &T {
+        &self[i]
+    }
+    fn basis(&self, i: usize) -> BasisBlade {
         BasisBlade::basis_odd(Odd::dim(self), i)
     }
-
 }
 
-impl<T:AllocMultivector<N>, N:Dim> MultivectorSrc for Multivector<T,N> {
-
+impl<T: AllocMultivector<N>, N: Dim> MultivectorSrc for Multivector<T, N> {
     type Scalar = T;
     type Dim = N;
     type Shape = N;
 
-    fn dim(&self) -> N { self.dim_generic() }
-    fn subspace(&self) -> Subspace { Subspace::Full(Multivector::dim(self)) }
-    fn elements(&self) -> usize { Multivector::elements(self) }
-    fn shape(&self) -> N { self.dim_generic() }
-
-    fn get(&self, i:usize) -> &T { &self[i] }
-    fn basis(&self, i:usize) -> BasisBlade {
-        BasisBlade::basis(Multivector::dim(self), i)
+    fn dim(&self) -> N {
+        self.dim_generic()
+    }
+    fn elements(&self) -> usize {
+        Multivector::elements(self)
+    }
+    fn subspace(&self) -> Subspace {
+        Subspace::Full(Multivector::dim(self))
+    }
+    fn shape(&self) -> N {
+        self.dim_generic()
     }
 
+    fn get(&self, i: usize) -> &T {
+        &self[i]
+    }
+    fn basis(&self, i: usize) -> BasisBlade {
+        BasisBlade::basis(Multivector::dim(self), i)
+    }
 }
 
 macro_rules! impl_src_ref {
@@ -147,64 +177,108 @@ impl_src_ref!(Even<T:AllocEven,N>);
 impl_src_ref!(Odd<T:AllocOdd,N>);
 impl_src_ref!(Multivector<T:AllocMultivector,N>);
 
-impl<T:AllocBlade<N,G>, N:Dim, G:Dim> MultivectorDst for Blade<T,N,G> {
+impl<T: AllocBlade<N, G>, N: Dim, G: Dim> MultivectorDst for Blade<T, N, G> {
+    type Uninit = <AllocateBlade<T, N, G> as Storage<T>>::Uninit;
 
-    type Uninit = <AllocateBlade<T,N,G> as Storage<T>>::Uninit;
-
-    fn subspace_of((n,g): (N,G)) -> Subspace { Subspace::Blade(n.value(), g.value()) }
-    fn uninit((n,g): (N,G)) -> Self::Uninit { AllocateBlade::<T,N,G>::uninit(n,g) }
-    unsafe fn assume_init(uninit: Self::Uninit) -> Self { Blade { data: uninit.assume_init() } }
-
-    fn set(&mut self, i:usize, x: Self::Scalar) { self[i] = x }
-    fn index_of(basis:BasisBlade, (n,g): (N,G)) -> Option<(usize, bool)> {
-        if basis.grade() == g.value() { Some(basis.blade_index_sign(n.value())) } else { None }
+    fn subspace_of((n, g): (N, G)) -> Subspace {
+        Subspace::Blade(n.value(), g.value())
+    }
+    fn uninit((n, g): (N, G)) -> Self::Uninit {
+        AllocateBlade::<T, N, G>::uninit(n, g)
+    }
+    unsafe fn assume_init(uninit: Self::Uninit) -> Self {
+        Blade {
+            data: uninit.assume_init(),
+        }
     }
 
+    fn set(&mut self, i: usize, x: Self::Scalar) {
+        self[i] = x
+    }
+    fn index_of(basis: BasisBlade, (n, g): (N, G)) -> Option<(usize, bool)> {
+        if basis.grade() == g.value() {
+            Some(basis.blade_index_sign(n.value()))
+        } else {
+            None
+        }
+    }
 }
 
-impl<T:AllocEven<N>, N:Dim> MultivectorDst for Even<T,N> {
+impl<T: AllocEven<N>, N: Dim> MultivectorDst for Even<T, N> {
+    type Uninit = <AllocateEven<T, N> as Storage<T>>::Uninit;
 
-    type Uninit = <AllocateEven<T,N> as Storage<T>>::Uninit;
-
-    fn subspace_of(n: N) -> Subspace { Subspace::Even(n.value()) }
-    fn uninit(n: N) -> Self::Uninit { AllocateEven::<T,N>::uninit(n) }
-    unsafe fn assume_init(uninit: Self::Uninit) -> Self { Even { data: uninit.assume_init() } }
-
-    fn set(&mut self, i:usize, x: Self::Scalar) { self[i] = x }
-    fn index_of(basis:BasisBlade, n:N) -> Option<(usize, bool)> {
-        if basis.grade().is_multiple_of(2) { Some(basis.even_index_sign(n.value())) } else { None }
+    fn subspace_of(n: N) -> Subspace {
+        Subspace::Even(n.value())
+    }
+    fn uninit(n: N) -> Self::Uninit {
+        AllocateEven::<T, N>::uninit(n)
+    }
+    unsafe fn assume_init(uninit: Self::Uninit) -> Self {
+        Even {
+            data: uninit.assume_init(),
+        }
     }
 
+    fn set(&mut self, i: usize, x: Self::Scalar) {
+        self[i] = x
+    }
+    fn index_of(basis: BasisBlade, n: N) -> Option<(usize, bool)> {
+        if basis.grade().is_multiple_of(2) {
+            Some(basis.even_index_sign(n.value()))
+        } else {
+            None
+        }
+    }
 }
 
-impl<T:AllocOdd<N>, N:Dim> MultivectorDst for Odd<T,N> {
+impl<T: AllocOdd<N>, N: Dim> MultivectorDst for Odd<T, N> {
+    type Uninit = <AllocateOdd<T, N> as Storage<T>>::Uninit;
 
-    type Uninit = <AllocateOdd<T,N> as Storage<T>>::Uninit;
-
-    fn subspace_of(n: N) -> Subspace { Subspace::Odd(n.value()) }
-    fn uninit(n: N) -> Self::Uninit { AllocateOdd::<T,N>::uninit(n) }
-    unsafe fn assume_init(uninit: Self::Uninit) -> Self { Odd { data: uninit.assume_init() } }
-
-    fn set(&mut self, i:usize, x: Self::Scalar) { self[i] = x }
-    fn index_of(basis:BasisBlade, n:N) -> Option<(usize, bool)> {
-        if basis.grade().is_multiple_of(2) { Some(basis.odd_index_sign(n.value())) } else { None }
+    fn subspace_of(n: N) -> Subspace {
+        Subspace::Odd(n.value())
+    }
+    fn uninit(n: N) -> Self::Uninit {
+        AllocateOdd::<T, N>::uninit(n)
+    }
+    unsafe fn assume_init(uninit: Self::Uninit) -> Self {
+        Odd {
+            data: uninit.assume_init(),
+        }
     }
 
+    fn set(&mut self, i: usize, x: Self::Scalar) {
+        self[i] = x
+    }
+    fn index_of(basis: BasisBlade, n: N) -> Option<(usize, bool)> {
+        if basis.grade().is_multiple_of(2) {
+            Some(basis.odd_index_sign(n.value()))
+        } else {
+            None
+        }
+    }
 }
 
-impl<T:AllocMultivector<N>, N:Dim> MultivectorDst for Multivector<T,N> {
+impl<T: AllocMultivector<N>, N: Dim> MultivectorDst for Multivector<T, N> {
+    type Uninit = <AllocateMultivector<T, N> as Storage<T>>::Uninit;
 
-    type Uninit = <AllocateMultivector<T,N> as Storage<T>>::Uninit;
+    fn subspace_of(n: N) -> Subspace {
+        Subspace::Full(n.value())
+    }
+    fn uninit(n: N) -> Self::Uninit {
+        AllocateMultivector::<T, N>::uninit(n)
+    }
+    unsafe fn assume_init(uninit: Self::Uninit) -> Self {
+        Multivector {
+            data: uninit.assume_init(),
+        }
+    }
 
-    fn subspace_of(n: N) -> Subspace { Subspace::Full(n.value()) }
-    fn uninit(n: N) -> Self::Uninit { AllocateMultivector::<T,N>::uninit(n) }
-    unsafe fn assume_init(uninit: Self::Uninit) -> Self { Multivector { data: uninit.assume_init() } }
-
-    fn set(&mut self, i:usize, x: Self::Scalar) { self[i] = x }
-    fn index_of(basis:BasisBlade, n:N) -> Option<(usize, bool)> {
+    fn set(&mut self, i: usize, x: Self::Scalar) {
+        self[i] = x
+    }
+    fn index_of(basis: BasisBlade, n: N) -> Option<(usize, bool)> {
         Some(basis.multivector_index_sign(n.value()))
     }
-
 }
 
 // fn check_dim<B1,B2,B3>(b1: &B1, b2: &B2, shape: B3::Shape) -> usize where
@@ -229,72 +303,74 @@ impl<T:AllocMultivector<N>, N:Dim> MultivectorDst for Multivector<T,N> {
 // }
 
 #[inline]
-pub(crate) fn mul_selected<B1,B2,B3>(b1:B1, b2:B2, shape:B3::Shape) -> B3
+pub(crate) fn mul_selected<B1, B2, B3>(b1: B1, b2: B2, shape: B3::Shape) -> B3
 where
     B1: MultivectorSrc,
     B2: MultivectorSrc,
     B3: MultivectorDst,
-    B1::Scalar: AllRefMul<B2::Scalar, AllOutput=B3::Scalar>,
+    B1::Scalar: AllRefMul<B2::Scalar, AllOutput = B3::Scalar>,
     // B1::Item: Mul<B2::Item, Output=B3::Scalar>,
     B3::Scalar: AddGroup,
 {
-
     //NOTE: we actually don't have to check the dimensions since the math works out just the same
 
     //
     // Some optimizations
     //
 
-    //create an unitialized value
+    //create an uninitialized value
     let mut dest = B3::uninit(shape);
-    if dest.elements() == 0 { unsafe { return B3::assume_init(dest); } }
+    if dest.elements() == 0 {
+        unsafe {
+            return B3::assume_init(dest);
+        }
+    }
 
     //special cases where we can apply certain optimization
     use Subspace::*;
     match (b1.subspace(), b2.subspace(), B3::subspace_of(shape)) {
-
         //the scalar product of two blades
-        (Blade(_,g), Blade(_,g2), Blade(_,0)) if g==g2 => {
-
+        (Blade(_, g), Blade(_, g2), Blade(_, 0)) if g == g2 => {
             //TODO: somehow account for the case where one of the args isn't a reference
-            //for primatives, this shouldn't be an issue, but it will probably slow down
+            //for primitives, this shouldn't be an issue, but it will probably slow down
             //the dot product computation for polynomials and the like
 
             //note that it's fine that the dimensions mismatch, as missing dimensions will be 0
             // let dot = b1.into_iter().zip(b2).map(|(t1,t2)| t1*t2).fold(B3::Scalar::zero(), |d,t| d+t);
 
             let l = b1.elements().min(b2.elements());
-            let dot = (0..l).map(|i| b1.get(i).ref_mul(b2.get(i))).fold(B3::Scalar::zero(), |d,t| d+t);
+            let dot = (0..l)
+                .map(|i| b1.get(i).ref_mul(b2.get(i)))
+                .fold(B3::Scalar::zero(), |d, t| d + t);
 
             // let e = b1.elements();
             // let dot = (0..e).map(|i| b1.get(i).ref_mul(b2.get(i))).fold(B3::Scalar::zero(), |d,t| d+t);
 
             dest[0] = MaybeUninit::new(
                 //do `(-1)^(g*(g-1)/2) * dot`
-                if (g&0b10) == 0 { dot } else { -dot }
+                if (g & 0b10) == 0 { dot } else { -dot },
             );
 
             return unsafe { B3::assume_init(dest) };
+        }
 
-        },
-
-        //wedging two blades into the psuedoscalar
-        (Blade(_,g1), Blade(_,g2), Blade(n,g3)) if g1+g2==n && n==g3 => {
-
+        //wedging two blades into the pseudoscalar
+        (Blade(_, g1), Blade(_, g2), Blade(n, g3)) if g1 + g2 == n && n == g3 => {
             //note that it's fine that the dimensions mismatch, as missing dimensions will be 0
-            if g1!=g2 {
+            if g1 != g2 {
                 // let dot = b1.into_iter().zip(b2).map(|(t1,t2)| t1*t2).fold(B3::Scalar::zero(), |d,t| d+t);
                 let l = b1.elements().min(b2.elements());
-                let dot = (0..l).map(|i| b1.get(i).ref_mul(b2.get(i))).fold(B3::Scalar::zero(), |d,t| d+t);
-                let neg = ((g1&0b10) != 0) ^ (g1>g2 && ((n&0b10) != 0));
+                let dot = (0..l)
+                    .map(|i| b1.get(i).ref_mul(b2.get(i)))
+                    .fold(B3::Scalar::zero(), |d, t| d + t);
+                let neg = ((g1 & 0b10) != 0) ^ (g1 > g2 && ((n & 0b10) != 0));
 
-                dest[0] = MaybeUninit::new( if neg { -dot } else { dot } );
+                dest[0] = MaybeUninit::new(if neg { -dot } else { dot });
                 return unsafe { B3::assume_init(dest) };
             } else {
                 //TODO: fill in
             }
-
-        },
+        }
 
         // (Blade(3,1), Blade(3,1), Blade(3,2)) => {
         //     dest[0] = MaybeUninit::new(b1.get(1).ref_mul(b2.get(2)) - b1.get(2).ref_mul(b2.get(1)));
@@ -304,7 +380,6 @@ where
         // },
         _ => (),
     }
-
 
     //
     //The *slow* method
@@ -317,7 +392,6 @@ where
 
     //this is irrelevant now
     // let mut written_to = vec![true; dest.elements()];
-
 
     //do the FOILiest of FOILs
     for i in 0..b1.elements() {
@@ -335,20 +409,19 @@ where
 
                 //write or add the result to the destination blade
                 // if written_to[k] {
-                    unsafe {
-                        //TODO: change once assume_init_ref() is stable
-                        if pos {
-                            *dest[k].as_mut_ptr() += term;
-                        } else {
-                            *dest[k].as_mut_ptr() -= term;
-                        }
+                unsafe {
+                    //TODO: change once assume_init_ref() is stable
+                    if pos {
+                        *dest[k].as_mut_ptr() += term;
+                    } else {
+                        *dest[k].as_mut_ptr() -= term;
                     }
+                }
                 // } else {
-                    // dest[k] = MaybeUninit::new(if pos {term} else {-term});
-                    // written_to[k] = true;
+                // dest[k] = MaybeUninit::new(if pos {term} else {-term});
+                // written_to[k] = true;
                 // }
             }
-
         }
     }
 
@@ -356,19 +429,19 @@ where
 }
 
 #[inline]
-pub(crate) fn versor_mul_selected<B1,B2,B3>(odd:bool, b1:B1, b2:B2, shape:B3::Shape) -> B3
+pub(crate) fn versor_mul_selected<B1, B2, B3>(odd: bool, b1: B1, b2: B2, shape: B3::Shape) -> B3
 where
     B1: MultivectorSrc,
     B2: MultivectorSrc,
     B3: MultivectorDst,
     B1::Scalar: AllRefMul<B2::Scalar>,
-    <B1::Scalar as AllRefMul<B2::Scalar>>::AllOutput: for<'a> Mul<&'a B1::Scalar, Output=B3::Scalar>,
+    <B1::Scalar as AllRefMul<B2::Scalar>>::AllOutput:
+        for<'a> Mul<&'a B1::Scalar, Output = B3::Scalar>,
     B3::Scalar: AddGroup,
 {
-
     // check_dim::<_,_,B3>(&b1, &b2, shape);
 
-    //create an unitialized value
+    //create an uninitialized value
     let mut dest = B3::uninit(shape);
 
     //TODO: optimize a little. We don't always need to initialize beforehand
@@ -381,7 +454,11 @@ where
         let basis1 = b1.basis(i);
 
         for j in 0..b2.elements() {
-            let basis2 = if odd { b2.basis(j).involute() } else { b2.basis(j) };
+            let basis2 = if odd {
+                b2.basis(j).involute()
+            } else {
+                b2.basis(j)
+            };
 
             for k in 0..b1.elements() {
                 let basis3 = b1.basis(k).reverse();
@@ -403,17 +480,14 @@ where
                         }
                     }
                 }
-
             }
-
         }
     }
 
     unsafe { B3::assume_init(dest) }
 }
 
-
-//TODO: when we have specialization, we'll use this to impl optimized varients for each
+//TODO: when we have specialization, we'll use this to impl optimized variants for each
 //statically sized type instead of using if statements in mul_selected
 
 ///
@@ -426,28 +500,35 @@ pub trait SelectedGeometricMul<Rhs>: Sized {
     type OutputScalar;
     type N: Dim;
 
-    fn mul_grade_generic<G:Dim>(self, rhs: Rhs, g:G) -> Blade<Self::OutputScalar, Self::N, G>
-    where Self::OutputScalar: AllocBlade<Self::N, G>;
+    fn mul_grade_generic<G: Dim>(self, rhs: Rhs, g: G) -> Blade<Self::OutputScalar, Self::N, G>
+    where
+        Self::OutputScalar: AllocBlade<Self::N, G>;
 
-    fn mul_dyn_grade(self, rhs: Rhs, g:usize) -> Blade<Self::OutputScalar, Self::N, Dyn>
-    where Self::OutputScalar: AllocBlade<Self::N, Dyn> {
+    fn mul_dyn_grade(self, rhs: Rhs, g: usize) -> Blade<Self::OutputScalar, Self::N, Dyn>
+    where
+        Self::OutputScalar: AllocBlade<Self::N, Dyn>,
+    {
         self.mul_grade_generic(rhs, Dyn(g))
     }
 
-    fn mul_grade<G:DimName>(self, rhs: Rhs) -> Blade<Self::OutputScalar, Self::N, G>
-    where Self::OutputScalar: AllocBlade<Self::N, G> {
+    fn mul_grade<G: DimName>(self, rhs: Rhs) -> Blade<Self::OutputScalar, Self::N, G>
+    where
+        Self::OutputScalar: AllocBlade<Self::N, G>,
+    {
         self.mul_grade_generic(rhs, G::name())
     }
 
     fn mul_even(self, rhs: Rhs) -> Even<Self::OutputScalar, Self::N>
-    where Self::OutputScalar: AllocEven<Self::N>;
+    where
+        Self::OutputScalar: AllocEven<Self::N>;
 
     fn mul_odd(self, rhs: Rhs) -> Odd<Self::OutputScalar, Self::N>
-    where Self::OutputScalar: AllocOdd<Self::N>;
+    where
+        Self::OutputScalar: AllocOdd<Self::N>;
 
     fn mul_full(self, rhs: Rhs) -> Multivector<Self::OutputScalar, Self::N>
-    where Self::OutputScalar: AllocMultivector<Self::N>;
-
+    where
+        Self::OutputScalar: AllocMultivector<Self::N>;
 }
 
 // ///
@@ -484,7 +565,6 @@ pub trait SelectedGeometricMul<Rhs>: Sized {
 //     where Self::OutputScalar: AllocMultivector<Self::N>;
 //
 // }
-
 
 macro_rules! impl_geometric_mul {
 
@@ -540,7 +620,7 @@ macro_rules! impl_geometric_mul {
         }
 
         //
-        //This is only implemented on values with the same scalar type so as to not conflict with
+        //This is only implemented on values with the same scalar type to not conflict with
         //scalar multiplication. Also, most of these output `Multivector` besides the obvious
         //`Even * Even` counterexample. Now yes, even blades times Rotors do result in rotors,
         //but it would mess with the type inference and type checking if we did that even once
@@ -738,36 +818,47 @@ impl_wedge_dot!('a;   );
 impl_wedge_dot!(  ; 'b);
 impl_wedge_dot!('a; 'b);
 
-impl<T:AllocEven<N>+AddGroup+Mul<Output=T>+AllRefMul<T,AllOutput=T>+One, N:DimName> One for Even<T,N> {
-    // fn is_one(&self) -> bool {
-    //     self[0].is_one() &&
-    //     self.iter().skip(1).all(|x| x.is_zero())
-    // }
-
-    fn set_one(&mut self) {
-        self[0].set_one();
-        for i in 1..self.elements() { self[i].set_zero() }
-    }
-
-    fn one() -> Self {
-        Self::from_iterator(once_with(T::one).chain(repeat_with(T::zero)))
-    }
-}
-
-impl<T:AllocMultivector<N>+AddGroup+Mul<Output=T>+AllRefMul<T,AllOutput=T>+One, N:DimName> One for Multivector<T,N>
+impl<
+        T: AllocEven<N> + AddGroup + Mul<Output = T> + AllRefMul<T, AllOutput = T> + One,
+        N: DimName,
+    > One for Even<T, N>
 {
     // fn is_one(&self) -> bool {
     //     self[0].is_one() &&
     //     self.iter().skip(1).all(|x| x.is_zero())
     // }
 
+    fn one() -> Self {
+        Self::from_iterator(once_with(T::one).chain(repeat_with(T::zero)))
+    }
+
     fn set_one(&mut self) {
         self[0].set_one();
-        for i in 1..self.elements() { self[i].set_zero() }
+        for i in 1..self.elements() {
+            self[i].set_zero()
+        }
     }
+}
+
+impl<
+        T: AllocMultivector<N> + AddGroup + Mul<Output = T> + AllRefMul<T, AllOutput = T> + One,
+        N: DimName,
+    > One for Multivector<T, N>
+{
+    // fn is_one(&self) -> bool {
+    //     self[0].is_one() &&
+    //     self.iter().skip(1).all(|x| x.is_zero())
+    // }
 
     fn one() -> Self {
         Self::from_iterator(once_with(T::one).chain(repeat_with(T::zero)))
+    }
+
+    fn set_one(&mut self) {
+        self[0].set_one();
+        for i in 1..self.elements() {
+            self[i].set_zero()
+        }
     }
 }
 
@@ -1011,8 +1102,6 @@ mod benches {
         dot_bivec6_i32(1i32) => BiVec6 % BiVec6;
         dot_bivec6_i64(1i64) => BiVec6 % BiVec6;
     );
-
-
 }
 
 #[cfg(test)]
@@ -1057,69 +1146,60 @@ mod tests {
     //makes sure that the multiplication agrees with BasisBlade
     #[test]
     fn basis() {
-
         use rayon::prelude::*;
 
-        let count = (1 as i32) << 8;
+        let count = (1i32) << 8;
 
-        (0..count).into_par_iter().for_each(
-            |bits1| {
-                let b1 = BasisBlade::from_bits(bits1);
-                let (n1, g1) = (b1.dim(), b1.grade());
+        (0..count).into_par_iter().for_each(|bits1| {
+            let b1 = BasisBlade::from_bits(bits1);
+            let (n1, g1) = (b1.dim(), b1.grade());
 
-                (0..count).into_par_iter().for_each(
-                    |bits2| {
-                        let b2 = BasisBlade::from_bits(bits2);
-                        let (n2, g2) = (b2.dim(), b2.grade());
+            (0..count).into_par_iter().for_each(|bits2| {
+                let b2 = BasisBlade::from_bits(bits2);
+                let (n2, g2) = (b2.dim(), b2.grade());
 
-                        //multiply the two basis as BasisBlade's
-                        let b3 = b1*b2;
-                        let g3 = b3.grade();
+                //multiply the two basis as BasisBlade's
+                let b3 = b1 * b2;
+                let g3 = b3.grade();
 
-                        //
-                        //convert the BasisBlade's into BladeD's
-                        //
+                //
+                //convert the BasisBlade's into BladeD's
+                //
 
-                        let n = n1.max(n2);
-                        let sign = |pos| if pos { 1i32 } else { -1i32 };
+                let n = n1.max(n2);
+                let sign = |pos| if pos { 1i32 } else { -1i32 };
 
-                        let (i, pos1) = b1.blade_index_sign(n);
-                        let (j, pos2) = b2.blade_index_sign(n);
-                        let (k, pos3) = b3.blade_index_sign(n);
+                let (i, pos1) = b1.blade_index_sign(n);
+                let (j, pos2) = b2.blade_index_sign(n);
+                let (k, pos3) = b3.blade_index_sign(n);
 
-                        let x1 = sign(pos1) * BladeD::basis(n, g1, i);
-                        let x2 = sign(pos2) * BladeD::basis(n, g2, j);
-                        let x3 = sign(pos3) * BladeD::basis(n, g3, k);
+                let x1 = sign(pos1) * BladeD::basis(n, g1, i);
+                let x2 = sign(pos2) * BladeD::basis(n, g2, j);
+                let x3 = sign(pos3) * BladeD::basis(n, g3, k);
 
-                        //
-                        //Test for consistency
-                        //
+                //
+                //Test for consistency
+                //
 
-                        let left = mul_selected::<_,_,BladeD<_>>(
-                            x1.clone(), x2.clone(), (Dyn(n), Dyn(g3))
-                        );
+                let left =
+                    mul_selected::<_, _, BladeD<_>>(x1.clone(), x2.clone(), (Dyn(n), Dyn(g3)));
 
-                        let right = x3;
+                let right = x3;
 
-                        // println!("{}*{} = {}, {}", x1, x2, left, right);
-                        assert_eq!(left, right);
-                    }
-                )
-
-            }
-        );
-
+                // println!("{}*{} = {}, {}", x1, x2, left, right);
+                assert_eq!(left, right);
+            })
+        });
     }
 
     #[test]
     fn basis3d() {
-
         let e = Scalar3::new(1);
 
         let zero = Scalar3::new(0);
         let zerov = Vec3::zero();
         let zerob = BiVec3::zero();
-        let zeroq = Blade::<_,U3,U4>::zero();
+        let zeroq = Blade::<_, U3, U4>::zero();
 
         test_mul!(e^e == e; true);
         test_mul!(e^e1 == e1; true);
@@ -1178,30 +1258,25 @@ mod tests {
         test_mul!(e23%e123 == -e1; true);
         test_mul!(e31%e123 == -e2; true);
         test_mul!(e12%e123 == -e3; true);
-
     }
 
     #[test]
     fn zero_from_degenerate() {
-
         //a degenerate blade
-        let zeroq = Blade::<i32,U3,U4>::zero();
+        let zeroq = Blade::<i32, U3, U4>::zero();
 
         let zerov = Vec3::zero();
         let zerob = BiVec3::zero();
         let zerot = TriVec3::zero();
 
-        assert_eq!(e1%zeroq, zerot);
-        assert_eq!(e2%zeroq, zerot);
-        assert_eq!(e3%zeroq, zerot);
+        assert_eq!(e1 % zeroq, zerot);
+        assert_eq!(e2 % zeroq, zerot);
+        assert_eq!(e3 % zeroq, zerot);
 
-        assert_eq!(e23%zeroq, zerob);
-        assert_eq!(e31%zeroq, zerob);
-        assert_eq!(e12%zeroq, zerob);
+        assert_eq!(e23 % zeroq, zerob);
+        assert_eq!(e31 % zeroq, zerob);
+        assert_eq!(e12 % zeroq, zerob);
 
-        assert_eq!(e123%zeroq, zerov);
-
-
+        assert_eq!(e123 % zeroq, zerov);
     }
-
 }

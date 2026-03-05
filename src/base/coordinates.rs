@@ -13,17 +13,17 @@ use na::Scalar;
 use crate::algebra::*;
 pub use na::base::coordinates::*;
 
-/// Fields for scalar and psuedoscalar types
+/// Fields for scalar and pseudoscalar types
 #[repr(C)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub struct ScalarCoords<T:Scalar> {
+pub struct ScalarCoords<T: Scalar> {
     pub value: T,
 }
 
 /// Fields specifically for 4D bivectors
 #[repr(C)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub struct BiVec4Coords<T:Scalar> {
+pub struct BiVec4Coords<T: Scalar> {
     pub yz: T,
     pub zx: T,
     pub xy: T,
@@ -35,9 +35,9 @@ pub struct BiVec4Coords<T:Scalar> {
 /// Fields for 2D [`Even`]s that emulate the components of complex numbers
 #[repr(C)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub struct ReIm<T:Scalar> {
-    pub re:T,
-    pub im:T,
+pub struct ReIm<T: Scalar> {
+    pub re: T,
+    pub im: T,
 }
 
 ///
@@ -48,11 +48,11 @@ pub struct ReIm<T:Scalar> {
 ///
 #[repr(C)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub struct WIJK<T:Scalar> {
-    pub w:T,
-    pub i:T,
-    pub j:T,
-    pub k:T
+pub struct WIJK<T: Scalar> {
+    pub w: T,
+    pub i: T,
+    pub j: T,
+    pub k: T,
 }
 
 macro_rules! impl_coords {
@@ -100,13 +100,13 @@ impl_coords! {
     //BiVec4
     BiVec4 = BiVec4Coords;
 
-    //Psuedovectors
+    //Pseudovectors
     BiVec3   = XYZ;
     TriVec4  = XYZW;
     QuadVec5 = XYZWA;
     PentVec6 = XYZWAB;
 
-    //Psuedoscalars
+    //Pseudoscalars
     BiVec2   = ScalarCoords;
     TriVec3  = ScalarCoords;
     QuadVec4 = ScalarCoords;

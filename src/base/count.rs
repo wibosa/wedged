@@ -1,4 +1,3 @@
-
 ///
 /// Computes the [binomial coefficient][1] of n terms at position k.
 ///
@@ -39,10 +38,10 @@
 ///
 ///```
 ///
-pub const fn binom(n:usize, k:usize) -> usize {
-
+pub const fn binom(n: usize, k: usize) -> usize {
     //LUTs for the win!
     //yes, yes, I should probably do this programmatically, but it was fun and I wanted to type it all out
+    #[rustfmt::skip]
     const LUT: [[usize; 16]; 16] = [
         [1, 0,    0,   0,   0,     0,    0,    0,    0,    0,    0,    0,   0,   0,  0, 0],
         [1, 1,    0,   0,   0,     0,    0,    0,    0,    0,    0,    0,   0,   0,  0, 0],
@@ -63,45 +62,63 @@ pub const fn binom(n:usize, k:usize) -> usize {
     ];
 
     //should make some stuff run a little faster
-    if n<16 && k<16 { return LUT[n][k]; }
+    if n < 16 && k < 16 {
+        return LUT[n][k];
+    }
 
     //base cases
-    if k>n { return 0; }
-    if k==0 { return 1; }
+    if k > n {
+        return 0;
+    }
+    if k == 0 {
+        return 1;
+    }
 
     //Note that we are guaranteed that this division has no remainder specifically because we
     //compute the numerator and denominator in this order
-    (n-k+1) * binom(n, k-1) / k
+    (n - k + 1) * binom(n, k - 1) / k
 }
 
 /// The number of elements in the even subalgebra of the given dimension
 /// This is equivalent to `2^(n-1)`, except for `n==1` where it returns `1`
-pub const fn even_elements(n:usize) -> usize {
-    if n==0 { 1 } else { 1 << (n-1) /*2^(n-1)*/ }
+pub const fn even_elements(n: usize) -> usize {
+    if n == 0 {
+        1
+    } else {
+        1 << (n - 1) /*2^(n-1)*/
+    }
 }
 
 /// The number of elements in the odd components of dimension `n`.
 /// This is equivalent to `2^(n-1)`, except for `n==0` where it returns `0`
-pub const fn odd_elements(n:usize) -> usize {
-    if n==0 { 0 } else { 1 << (n-1) /*2^(n-1)*/ }
+pub const fn odd_elements(n: usize) -> usize {
+    if n == 0 {
+        0
+    } else {
+        1 << (n - 1) /*2^(n-1)*/
+    }
 }
 
 /// The number of elements in the clifford algebra of dimension `n`.
 /// This is equivalent to `2^n` for all `n`
-pub const fn multivector_elements(n:usize) -> usize {
+pub const fn multivector_elements(n: usize) -> usize {
     1 << n
 }
 
 ///Computes the index of the first grade `g` element in a versor of dimension `n`
-pub const fn grade_index_in_versor(n:usize, g:usize) -> usize {
-    if g<=1 { return 0; }
-    binom(n, g-2) + grade_index_in_versor(n, g-2)
+pub const fn grade_index_in_versor(n: usize, g: usize) -> usize {
+    if g <= 1 {
+        return 0;
+    }
+    binom(n, g - 2) + grade_index_in_versor(n, g - 2)
 }
 
 ///Computes the index of the first grade `g` element in a multivector of dimension `n`
-pub const fn grade_index_in_multivector(n:usize, g:usize) -> usize {
-    if g==0 { return 0; }
-    binom(n, g-1) + grade_index_in_multivector(n, g-1)
+pub const fn grade_index_in_multivector(n: usize, g: usize) -> usize {
+    if g == 0 {
+        return 0;
+    }
+    binom(n, g - 1) + grade_index_in_multivector(n, g - 1)
 }
 
 ///
@@ -121,16 +138,14 @@ pub const fn grade_index_in_multivector(n:usize, g:usize) -> usize {
 ///
 /// ```
 ///
-pub fn components_of(n: usize) -> impl std::iter::Iterator<Item=usize> {
+pub fn components_of(n: usize) -> impl Iterator<Item = usize> {
     let mut binom = 1;
-    (0..=n).map(
-        move |g| {
-            let result = binom;
-            binom *= n-g;
-            binom /= g+1;
-            result
-        }
-    )
+    (0..=n).map(move |g| {
+        let result = binom;
+        binom *= n - g;
+        binom /= g + 1;
+        result
+    })
 }
 
 ///
@@ -150,7 +165,7 @@ pub fn components_of(n: usize) -> impl std::iter::Iterator<Item=usize> {
 ///
 /// ```
 ///
-pub fn even_components_of(n: usize) -> impl std::iter::Iterator<Item=usize> {
+pub fn even_components_of(n: usize) -> impl Iterator<Item = usize> {
     components_of(n).step_by(2)
 }
 
@@ -171,7 +186,7 @@ pub fn even_components_of(n: usize) -> impl std::iter::Iterator<Item=usize> {
 ///
 /// ```
 ///
-pub fn odd_components_of(n: usize) -> impl std::iter::Iterator<Item=usize> {
+pub fn odd_components_of(n: usize) -> impl Iterator<Item = usize> {
     components_of(n).skip(1).step_by(2)
 }
 
@@ -181,9 +196,13 @@ mod tests {
     use super::*;
 
     const fn direct_binom(n: usize, k: usize) -> usize {
-        if k>n { return 0; }
-        if k==0 { return 1; }
-        (n-k+1) * direct_binom(n, k-1) / k
+        if k > n {
+            return 0;
+        }
+        if k == 0 {
+            return 1;
+        }
+        (n - k + 1) * direct_binom(n, k - 1) / k
     }
 
     //wanna make sure I did the math right on the LUT
@@ -191,9 +210,8 @@ mod tests {
     fn test_lut() {
         for n in 0..=16 {
             for k in 0..=16 {
-                assert_eq!(binom(n,k), direct_binom(n,k));
+                assert_eq!(binom(n, k), direct_binom(n, k));
             }
         }
     }
-
 }
