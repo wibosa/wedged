@@ -4,24 +4,26 @@
 #![cfg_attr(test, feature(test))]
 #![cfg_attr(feature = "fn_traits", feature(fn_traits, unboxed_closures))]
 
-
-#[cfg(test)] extern crate test;
+#[cfg(test)]
+extern crate test;
 
 #[macro_use]
 extern crate derivative;
 extern crate approx;
-extern crate num_traits;
 extern crate nalgebra as na;
+extern crate num_traits;
 
 //16D should work ok... a 16D multivector takes *only* 65K components, but if this takes
 //too much memory, we may need to lower it a little :/
-#[cfg(test)] pub(crate) const TEST_DIM: usize = 16;
-#[cfg(test)] pub(crate) const SHORT_TEST_DIM: usize = 6;
+#[cfg(test)]
+pub(crate) const TEST_DIM: usize = 16;
+#[cfg(test)]
+pub(crate) const SHORT_TEST_DIM: usize = 6;
 
 macro_rules! cast_dim_doc {
     () => {
         "Embeds `self` into a different dimension by either removing elements or inserting zeros"
-    }
+    };
 }
 
 macro_rules! new_docs {
@@ -98,7 +100,7 @@ macro_rules! auto {
     //ends the macro if we have nothing left
     () => {};
 
-    //starts the loop to split off each line (we gotta be careful tho since this can lead to really
+    //starts the loop to split off each line (we have to be careful tho since this can lead to really
     //nasty errors)
     ($($stuff:tt)*) => { auto!(@lines {} $($stuff)*); };
 
@@ -344,7 +346,6 @@ macro_rules! dim_name_test_loop {
 
 
 }
-
 
 pub mod base;
 

@@ -1,4 +1,3 @@
-
 use super::*;
 
 macro_rules! impl_common {
@@ -12,15 +11,15 @@ macro_rules! impl_common {
 
             impl<T:$Alloc<$($N),*>, $($N:Dim),*> $Ty<T,$($N),*> {
 
-                /// Unrwaps `self` into its internal [algebraic](crate::algebra) type
+                /// Unwraps `self` into its internal [algebraic](crate::algebra) type
                 pub fn into_inner(self) -> $Target<T,$($N),*> { self.data }
 
-                /// Unrwaps `self` into a reference to its internal [algebraic](crate::algebra) type
+                /// Unwraps `self` into a reference to its internal [algebraic](crate::algebra) type
                 pub fn as_inner(&self) -> &$Target<T,$($N),*> { &self.data }
 
                 ///
                 /// Creates a new value of `Self` from an internal [algebraic](crate::algebra) type
-                /// assuming that it satisfies all the guarrantees of this type
+                /// assuming that it satisfies all the guarantees of this type
                 ///
                 /// # Safety
                 ///
@@ -221,8 +220,7 @@ impl_eq!(
     |self, rhs| true, self.data, &rhs.data;
 );
 
-impl<T:AllocVersor<N>, N:Dim> Versor<T,N> {
-
+impl<T: AllocVersor<N>, N: Dim> Versor<T, N> {
     /// The dimension of this `Versor`
     pub fn dim(&self) -> usize {
         self.dim_generic().value()
@@ -231,36 +229,36 @@ impl<T:AllocVersor<N>, N:Dim> Versor<T,N> {
     ///
     /// The dimension of this `Versor` as the generic type
     ///
-    /// Useful for generic code that needs to support both static and [dynamic](Dynamic) dimensions
+    /// Useful for generic code that needs to support both static and [dynamic](Dyn) dimensions
     pub fn dim_generic(&self) -> N {
         match self {
             Versor::Even(r) => r.dim_generic(),
-            Versor::Odd(r) => r.dim_generic()
+            Versor::Odd(r) => r.dim_generic(),
         }
     }
-
 }
 
-impl<T:AllocVersor<N>+Eq, N:Dim> Eq for Versor<T,N> {}
-impl<T:AllocVersor<N>+PartialEq<U>, U:AllocVersor<N>, N:Dim> PartialEq<Versor<U,N>> for Versor<T,N> {
-
+impl<T: AllocVersor<N> + Eq, N: Dim> Eq for Versor<T, N> {}
+impl<T: AllocVersor<N> + PartialEq<U>, U: AllocVersor<N>, N: Dim> PartialEq<Versor<U, N>>
+    for Versor<T, N>
+{
     //NOTE: theoretically, an even versor _can_ eq an odd versor if they are both zero,
     //However, we require that all versors have norm 1, so this is impossible under normal operation
 
-    fn eq(&self, rhs: &Versor<U,N>) -> bool {
+    fn eq(&self, rhs: &Versor<U, N>) -> bool {
         match (self, rhs) {
             (Versor::Even(r1), Versor::Even(r2)) => r1.eq(r2),
             (Versor::Odd(r1), Versor::Odd(r2)) => r1.eq(r2),
-            _ => false
+            _ => false,
         }
     }
 
     #[allow(clippy::partialeq_ne_impl)]
-    fn ne(&self, rhs: &Versor<U,N>) -> bool {
+    fn ne(&self, rhs: &Versor<U, N>) -> bool {
         match (self, rhs) {
             (Versor::Even(r1), Versor::Even(r2)) => r1.ne(r2),
             (Versor::Odd(r1), Versor::Odd(r2)) => r1.ne(r2),
-            _ => true
+            _ => true,
         }
     }
 }

@@ -2,15 +2,14 @@
 //! Helpful traits for grouping together common operations
 //!
 
-use std::ops::*;
 use std::fmt::Debug;
+use std::ops::*;
 
+pub use num_traits::{Inv, One, Zero};
 pub use std::ops::{
-    Add, AddAssign, Sub, SubAssign,
-    Mul, MulAssign, Div, DivAssign,
-    BitXor, BitXorAssign, Rem, RemAssign,
+    Add, AddAssign, BitXor, BitXorAssign, Div, DivAssign, Mul, MulAssign, Rem, RemAssign, Sub,
+    SubAssign,
 };
-pub use num_traits::{Zero, One, Inv};
 
 macro_rules! ref_ops {
 
@@ -53,9 +52,14 @@ pub trait RefNeg<'a> {
     type Output;
     fn ref_neg(&'a self) -> Self::Output;
 }
-impl<'a, T:'a> RefNeg<'a> for T where &'a T: Neg {
+impl<'a, T: 'a> RefNeg<'a> for T
+where
+    &'a T: Neg,
+{
     type Output = <&'a T as Neg>::Output;
-    fn ref_neg(&'a self) -> Self::Output { -self }
+    fn ref_neg(&'a self) -> Self::Output {
+        -self
+    }
 }
 
 /// Finds the multiplicative [inverse](Inv) using `self` as a reference
@@ -68,15 +72,20 @@ pub trait RefInv<'a> {
     fn ref_inv(&'a self) -> Self::Output;
 }
 
-impl<'a, T:'a> RefInv<'a> for T where &'a T: Inv {
+impl<'a, T: 'a> RefInv<'a> for T
+where
+    &'a T: Inv,
+{
     type Output = <&'a T as Inv>::Output;
-    fn ref_inv(&'a self) -> Self::Output { self.inv() }
+    fn ref_inv(&'a self) -> Self::Output {
+        self.inv()
+    }
 }
 
 macro_rules! all_ref_ops {
     ($($AllRefOp:ident = $RefOp:ident;)*) => {$(
 
-        #[doc = concat!("Implemented when [`", stringify!($RefOp), "`] is implmented for all lifetimes")]
+        #[doc = concat!("Implemented when [`", stringify!($RefOp), "`] is implemented for all lifetimes")]
         pub trait $AllRefOp<Rhs:>:
             for<'a> $RefOp<'a, Rhs, Output=Self::AllOutput> +
             for<'a,'b> $RefOp<'a, &'b Rhs, Output=Self::AllOutput>
@@ -99,18 +108,24 @@ all_ref_ops!(
 );
 
 ///Implemented when [`RefNeg`] is implemented for all lifetimes
-pub trait AllRefNeg: for<'a> RefNeg<'a, Output=Self::AllOutput> {
+pub trait AllRefNeg: for<'a> RefNeg<'a, Output = Self::AllOutput> {
     type AllOutput;
 }
-impl<T:?Sized, U> AllRefNeg for T where T: for<'a> RefNeg<'a, Output=U> {
+impl<T: ?Sized, U> AllRefNeg for T
+where
+    T: for<'a> RefNeg<'a, Output = U>,
+{
     type AllOutput = U;
 }
 
 ///Implemented when [`RefInv`] is implemented for all lifetimes
-pub trait AllRefInv: for<'a> RefInv<'a, Output=Self::AllOutput> {
+pub trait AllRefInv: for<'a> RefInv<'a, Output = Self::AllOutput> {
     type AllOutput;
 }
-impl<T:?Sized, U> AllRefInv for T where T: for<'a> RefInv<'a, Output=U> {
+impl<T: ?Sized, U> AllRefInv for T
+where
+    T: for<'a> RefInv<'a, Output = U>,
+{
     type AllOutput = U;
 }
 
@@ -126,9 +141,9 @@ impl<T:?Sized, U> AllRefInv for T where T: for<'a> RefInv<'a, Output=U> {
 ///
 /// [1]: https://crates.io/crates/dimensioned
 ///
-pub trait Scale<Rhs=Self> {
+pub trait Scale<Rhs = Self> {
     type Output;
-    fn scale(self, rhs:Rhs) -> Self::Output;
+    fn scale(self, rhs: Rhs) -> Self::Output;
 }
 
 ///
@@ -143,9 +158,9 @@ pub trait Scale<Rhs=Self> {
 ///
 /// [1]: https://crates.io/crates/dimensioned
 ///
-pub trait InvScale<Rhs=Self> {
+pub trait InvScale<Rhs = Self> {
     type Output;
-    fn inv_scale(self, rhs:Rhs) -> Self::Output;
+    fn inv_scale(self, rhs: Rhs) -> Self::Output;
 }
 
 // trace_macros!(true);
@@ -200,14 +215,13 @@ auto! {
 // trace_macros!(false);
 
 //for exponentiation by non-negative ints
-pub(crate) fn repeated_doubling<T:ClosedRefMul>(x:T, one:T, p:u32) -> T {
-
+pub(crate) fn repeated_doubling<T: ClosedRefMul>(x: T, one: T, p: u32) -> T {
     let mut p = p;
     let mut x = x;
     let mut exp = one;
 
-    while p>0 {
-        if p&1 != 0 {
+    while p > 0 {
+        if p & 1 != 0 {
             //if the power is odd, multiply the result by the current base
             exp *= &x;
             p -= 1;
@@ -219,16 +233,13 @@ pub(crate) fn repeated_doubling<T:ClosedRefMul>(x:T, one:T, p:u32) -> T {
     }
 
     exp
-
 }
 
 //for exponentiation by integers
-pub(crate) fn repeated_doubling_inv<T:ClosedRefMul+ClosedInv>(x:T, one:T, p:i32) -> T {
-
+pub(crate) fn repeated_doubling_inv<T: ClosedRefMul + ClosedInv>(x: T, one: T, p: i32) -> T {
     if p < 0 {
         repeated_doubling(x, one, (-p) as u32)
     } else {
         repeated_doubling(x, one, (-p) as u32).inv()
     }
-
 }

@@ -1,38 +1,39 @@
-
 use super::*;
 
-struct FmtElement<'a, T, F>(&'a T, F) where F: Fn(&T, &mut Formatter) -> FmtResult;
+struct FmtElement<'a, T, F>(&'a T, F)
+where
+    F: Fn(&T, &mut Formatter) -> FmtResult;
 
-impl<'a, T, F> Debug for FmtElement<'a, T, F> where F: Fn(&T, &mut Formatter) -> FmtResult {
-    fn fmt(&self, f: &mut Formatter) -> FmtResult { (self.1)(self.0, f) }
+impl<'a, T, F> Debug for FmtElement<'a, T, F>
+where
+    F: Fn(&T, &mut Formatter) -> FmtResult,
+{
+    fn fmt(&self, f: &mut Formatter) -> FmtResult {
+        self.1(self.0, f)
+    }
 }
 
-struct FmtAlgebra<'a, T, B, F>(&'a [T], B, F) where
+struct FmtAlgebra<'a, T, B, F>(&'a [T], B, F)
+where
     F: Fn(&T, &mut Formatter) -> FmtResult,
     B: Fn(usize) -> Option<BasisBlade>;
 
 impl<'a, T, B, F> Debug for FmtAlgebra<'a, T, B, F>
 where
     F: Fn(&T, &mut Formatter) -> FmtResult,
-    B: Fn(usize) -> Option<BasisBlade>
+    B: Fn(usize) -> Option<BasisBlade>,
 {
     fn fmt(&self, f: &mut Formatter) -> FmtResult {
-
         let do_sum = f.sign_plus();
         let FmtAlgebra(data, basis, fmt_t) = self;
         let len = data.len();
 
         match f.width() {
-
             //if there is no padding
             None | Some(0) => {
-
                 if do_sum {
-
                     if len > 0 {
-
                         for i in 0..len {
-
                             //write to a temp string
                             let temp = format!("{:?}", FmtElement(&data[i], fmt_t));
 
@@ -43,7 +44,7 @@ where
                             let (negative, remove_sign) = match element.chars().next() {
                                 Some('+') => (false, true),
                                 Some('-') => (true, true),
-                                _ => (false, false)
+                                _ => (false, false),
                             };
 
                             //remove the + or - sign
@@ -60,12 +61,13 @@ where
 
                                     //if the element is itself a sum or non mul operation,
                                     //we need to add parens
-                                    '+' | '-' | '/' | '%' | '&' | '|' | '^'
-                                    => if level <= 0 {
-                                        add_parens=true;
-                                        break;
-                                    },
-                                    _ => ()
+                                    '+' | '-' | '/' | '%' | '&' | '|' | '^' => {
+                                        if level <= 0 {
+                                            add_parens = true;
+                                            break;
+                                        }
+                                    }
+                                    _ => (),
                                 }
                             }
 
@@ -73,16 +75,18 @@ where
 
                             //if something wonky is going on and the parens aren't
                             //closed or opened, just add parens anyways...
-                            if level != 0 { add_parens = true }
+                            if level != 0 {
+                                add_parens = true
+                            }
 
                             //TODO: if the element is 1 or 0, we can simplify the string a little bit
 
                             //write the sign
-                            match (i==0, negative) {
+                            match (i == 0, negative) {
                                 (false, false) => write!(f, " + ")?,
-                                (false, true)  => write!(f, " - ")?,
-                                (true,  true)  => write!(f, "-")?,
-                                _ => ()
+                                (false, true) => write!(f, " - ")?,
+                                (true, true) => write!(f, "-")?,
+                                _ => (),
                             };
 
                             //write the element
@@ -99,16 +103,13 @@ where
                                     write!(f, "{}", b)?;
                                 }
                             }
-
                         }
 
                         Ok(())
-
                     } else {
                         //the empty sum is 0
                         write!(f, "0")
                     }
-
                 } else {
                     write!(f, "[")?;
                     for i in 0..len {
@@ -116,25 +117,29 @@ where
                         fmt_t(&data[i], f)?;
 
                         //insert a comma if not at the end
-                        if i+1 < self.0.len() { write!(f, ", ")?; }
+                        if i + 1 < self.0.len() {
+                            write!(f, ", ")?;
+                        }
                     }
                     write!(f, "]")
                 }
-
-            },
+            }
 
             //if there is padding
             //NOTE: clippy screams at us for recursing. This should be fine. It just can't see the base-case
             #[allow(clippy::recursive_format_impl)]
             Some(1usize..) => {
                 //write to a temp string
-                let no_padding = if do_sum { format!("{:+?}", *self) } else { format!("{:?}", *self) };
+                let no_padding = if do_sum {
+                    format!("{:+?}", *self)
+                } else {
+                    format!("{:?}", *self)
+                };
 
                 //pad the temp string
                 f.pad(&no_padding)
             }
         }
-
     }
 }
 
@@ -189,10 +194,9 @@ impl_fmt!(
 mod tests {
 
     use super::*;
-    
+
     #[test]
     fn print() {
-    
         for n in 0..=6 {
             println!("n={}", n);
             for g in 0..=n {
@@ -200,9 +204,9 @@ mod tests {
             }
             println!();
         }
-    
+
         println!();
-    
+
         for n in 0..=6 {
             println!("n={}", n);
             for g in 0..=n {
@@ -212,10 +216,5 @@ mod tests {
         }
 
         println!("{:>0}", Even3::new(1, 2, 3, 4));
-        
-    
     }
-
-
-
 }

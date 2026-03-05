@@ -2,8 +2,8 @@
 //! Traits for picking the types to store the internal data of the algebraic structs
 //!
 //! Ideally, this would be done using entirely `const` generics, but this is impossible for a
-//! couple reasons:
-//! 1. Unlike for simple vectors and matrices, the number of elements in blades, evens, etc
+//! couple of reasons:
+//! 1. Unlike for simple vectors and matrices, the number of elements in blades, evens, etc.
 //!    is not simply the dimension or grade but instead a more involved function of them. Hence,
 //!    since generic `const` expressions aren't currently supported, we
 //!    cannot use them to construct the backing array.
@@ -27,18 +27,18 @@
 //!
 //!
 
-use std::mem::MaybeUninit;
 use std::iter::Iterator;
+use std::mem::MaybeUninit;
 
 use crate::base::*;
 
-use std::ops::{ Add, BitOr };
-use typenum::{
-    IsLessOrEqual, Sum, LeEq, True, U1
-};
+use std::ops::{Add, BitOr};
+use typenum::{IsLessOrEqual, LeEq, Sum, True, U1};
 
-#[cfg(doc)] use crate::algebra::*;
-#[cfg(doc)] use crate::subspace::*;
+#[cfg(doc)]
+use crate::algebra::*;
+#[cfg(doc)]
+use crate::subspace::*;
 
 /// Implements [`Alloc`] and makes the default choice for what storage types to use
 pub struct DefaultAllocator;
@@ -47,16 +47,16 @@ pub struct DefaultAllocator;
 pub type Allocate<M> = <DefaultAllocator as Alloc<M>>::Buffer;
 
 /// The backing buffer type for a [`Blade`] with scalar `T`, dimension `N`, and grade `G`
-pub type AllocateBlade<T,N,G> = <T as AllocBlade<N,G>>::Buffer;
+pub type AllocateBlade<T, N, G> = <T as AllocBlade<N, G>>::Buffer;
 
 /// The backing buffer type for an [`Even`] with scalar `T` and dimension `N`
-pub type AllocateEven<T,N> = <T as AllocEven<N>>::Buffer;
+pub type AllocateEven<T, N> = <T as AllocEven<N>>::Buffer;
 
 /// The backing buffer type for an [`Odd`] with scalar `T` and dimension `N`
-pub type AllocateOdd<T,N> = <T as AllocOdd<N>>::Buffer;
+pub type AllocateOdd<T, N> = <T as AllocOdd<N>>::Buffer;
 
 /// The backing buffer type for a [`Multivector`] with scalar `T` and dimension `N`
-pub type AllocateMultivector<T,N> = <T as AllocMultivector<N>>::Buffer;
+pub type AllocateMultivector<T, N> = <T as AllocMultivector<N>>::Buffer;
 
 ///
 /// Picks the buffer type to use for the generic type `M` and provides extra helper methods
@@ -66,13 +66,12 @@ pub type AllocateMultivector<T,N> = <T as AllocMultivector<N>>::Buffer;
 /// ([`DefaultAllocator`]), but more may be added in the future.
 ///
 /// Additionally, this allows us to make the [`Allocate`] type alias so that every algebraic
-/// struct uses `Allocate<Self>` for it's internal buffer.
+/// struct uses `Allocate<Self>` for its internal buffer.
 ///
 /// Finally, this trait includes some helper methods for actually creating and managing the backing
 /// buffer.
 ///
 pub trait Alloc<M> {
-
     ///The type to store in the backing buffer
     type Scalar: Sized;
 
@@ -80,51 +79,50 @@ pub trait Alloc<M> {
     type Shape: Copy;
 
     ///The type to store the data in
-    type Buffer: Storage<Self::Scalar, Uninit=Self::Uninit>;
+    type Buffer: Storage<Self::Scalar, Uninit = Self::Uninit>;
 
     ///The type to store uninitialized data in
-    type Uninit: UninitStorage<Self::Scalar, Init=Self::Buffer>;
+    type Uninit: UninitStorage<Self::Scalar, Init = Self::Buffer>;
 
     ///Returns the dimension and potentially grade depending on what type `M` is
     fn shape(this: &M) -> Self::Shape;
     ///Makes an uninitialized buffer
     fn uninit(shape: Self::Shape) -> Self::Uninit;
-    
+
     /// Creates an `M` from an uninitialized buffer assuming it is initialized
     /// # Safety
     /// Same requirements as for [MaybeUninit::assume_init]
     unsafe fn assume_init(uninit: Self::Uninit) -> M;
-
 }
 
 ///Picks the buffer to use for a [`Blade`] of dimension `N`, grade `G`, and using `Self` as the scalar
-pub trait AllocBlade<N:Dim,G:Dim>: Sized {
-    type Buffer: BladeStorage<Self,N,G>;
+pub trait AllocBlade<N: Dim, G: Dim>: Sized {
+    type Buffer: BladeStorage<Self, N, G>;
 }
 
 ///Picks the buffer to use for an [`Even`] of dimension `N` and using `Self` as the scalar
-pub trait AllocEven<N:Dim>: Sized {
-    type Buffer: EvenStorage<Self,N>;
+pub trait AllocEven<N: Dim>: Sized {
+    type Buffer: EvenStorage<Self, N>;
 }
 
 ///Picks the buffer to use for an [`Odd`] of dimension `N` and using `Self` as the scalar
-pub trait AllocOdd<N:Dim>: Sized {
-    type Buffer: OddStorage<Self,N>;
+pub trait AllocOdd<N: Dim>: Sized {
+    type Buffer: OddStorage<Self, N>;
 }
 
 ///A marker trait for when a dimension `N` is supported for both [`Even`]s and [`Odd`]s
-pub trait AllocVersor<N:Dim>: AllocEven<N> + AllocOdd<N> {}
-impl<T:AllocEven<N>+AllocOdd<N>, N:Dim> AllocVersor<N> for T {}
+pub trait AllocVersor<N: Dim>: AllocEven<N> + AllocOdd<N> {}
+impl<T: AllocEven<N> + AllocOdd<N>, N: Dim> AllocVersor<N> for T {}
 
 ///Picks the buffer to use for an [`Multivector`] of dimension `N`, grade `G`, and using `Self` as the scalar
-pub trait AllocMultivector<N:Dim>: Sized {
-    type Buffer: MultivectorStorage<Self,N>;
+pub trait AllocMultivector<N: Dim>: Sized {
+    type Buffer: MultivectorStorage<Self, N>;
 }
 
 ///
 /// Marks if a [Blade] of a given dimension and grade is guaranteed to always be [simple](SimpleBlade)
 ///
-/// This trait is implemented for scalars, vectors, psuedovectors, and psuedoscalars by bounding the
+/// This trait is implemented for scalars, vectors, pseudovectors, and pseudoscalars by bounding the
 /// grade to be 0, 1, N, or N-1.
 ///
 /// It is used in a number of locations to allow for certain operations that are only possible with
@@ -132,25 +130,27 @@ pub trait AllocMultivector<N:Dim>: Sized {
 ///
 /// At the moment, the implementation uses `typenum` expressions to determine type eligibility,
 /// which may be lead to some provability issues when using generic types, especially
-/// for psuedoscalars and psuedovectors. However, this will be simplified dramatically once the
+/// for pseudoscalars and pseudovectors. However, this will be simplified dramatically once the
 /// `#[feature(marker_trait_attr)]` is stabilized,
 ///
-pub trait AllocSimpleBlade<N:Dim,G:Dim>: AllocBlade<N,G> {}
+pub trait AllocSimpleBlade<N: Dim, G: Dim>: AllocBlade<N, G> {}
 
-impl<T:AllocBlade<Dyn,Const<0>>> AllocSimpleBlade<Dyn,Const<0>> for T {}
-impl<T:AllocBlade<Dyn,Const<1>>> AllocSimpleBlade<Dyn,Const<1>> for T {}
-impl<T:AllocBlade<N,G>,N:Dim,G:Dim> AllocSimpleBlade<N,G> for T where
+impl<T: AllocBlade<Dyn, Const<0>>> AllocSimpleBlade<Dyn, Const<0>> for T {}
+impl<T: AllocBlade<Dyn, Const<1>>> AllocSimpleBlade<Dyn, Const<1>> for T {}
+impl<T: AllocBlade<N, G>, N: Dim, G: Dim> AllocSimpleBlade<N, G> for T
+where
     //establish that `N` and `G` are constant numbers
-    N: DimName+ToTypenum,
-    G: DimName+ToTypenum,
+    N: DimName + ToTypenum,
+    G: DimName + ToTypenum,
 
     //establish that we can compare `G` with `1` and `N` with `G+1`
     G::Typenum: Add<U1> + IsLessOrEqual<U1>,
-    N::Typenum: IsLessOrEqual<Sum<G::Typenum,U1>>,
+    N::Typenum: IsLessOrEqual<Sum<G::Typenum, U1>>,
 
     //`or` together the two comparisons
-    LeEq<G::Typenum, U1>: BitOr<LeEq<N::Typenum, Sum<G::Typenum,U1>>, Output=True>
-{}
+    LeEq<G::Typenum, U1>: BitOr<LeEq<N::Typenum, Sum<G::Typenum, U1>>, Output = True>,
+{
+}
 
 impl<T, const N: usize> AllocBlade<Const<N>, Dyn> for T {
     type Buffer = DynBladeStorage<T, Const<N>, Dyn>;
@@ -186,23 +186,23 @@ fn uninit_array<T, const L: usize>() -> [MaybeUninit<T>; L] {
 }
 
 #[inline(always)]
-fn array_from_iter<T, I: IntoIterator<Item=T>, const L: usize>(iter:I, kind:&str) -> [T;L] {
+fn array_from_iter<T, I: IntoIterator<Item = T>, const L: usize>(iter: I, kind: &str) -> [T; L] {
     //TODO: use `MaybeUninit::uninit_array()` when stabilized
-    let mut uninit: [MaybeUninit<T>;L] = uninit_array();
+    let mut uninit: [MaybeUninit<T>; L] = uninit_array();
 
     //fill the array and count how many spaces we actually fill
     let mut count = 0;
     for (i, x) in (0..L).zip(iter) {
         uninit[i] = MaybeUninit::new(x);
-        count = i+1;
+        count = i + 1;
     }
 
     //panic if not enough elements
-    if count!=L {
+    if count != L {
         panic!("Not enough elements to fill {}", kind);
     }
 
-    unsafe { <[MaybeUninit<T>;L] as UninitStorage<T>>::assume_init(uninit) }
+    unsafe { <[MaybeUninit<T>; L] as UninitStorage<T>>::assume_init(uninit) }
 }
 
 macro_rules! impl_alloc{

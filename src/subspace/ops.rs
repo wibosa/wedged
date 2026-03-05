@@ -1,9 +1,8 @@
-
 use super::*;
 
 //
 // Addition ops. Only possible on SimpleBlade's that are scalars, vectors,
-// psuedovectors, and psuedoscalars. While it's kinda a pain to implement those exceptions,
+// pseudovectors, and pseudoscalars. While it's kinda a pain to implement those exceptions,
 // it is rather convenient
 //
 
@@ -61,10 +60,18 @@ impl_add_assign_ops!(AddAssign.add_assign(), SubAssign.sub_assign());
 //Zero for SimpleBlade.
 //
 
-impl<T:AllocSimpleBlade<N,G>+Zero, N:DimName, G:DimName> Zero for SimpleBlade<T,N,G> {
-    fn zero() -> Self { Self { data: Blade::zero() } }
-    fn is_zero(&self) -> bool { self.data.is_zero() }
-    fn set_zero(&mut self) { self.data.set_zero() }
+impl<T: AllocSimpleBlade<N, G> + Zero, N: DimName, G: DimName> Zero for SimpleBlade<T, N, G> {
+    fn zero() -> Self {
+        Self {
+            data: Blade::zero(),
+        }
+    }
+    fn set_zero(&mut self) {
+        self.data.set_zero()
+    }
+    fn is_zero(&self) -> bool {
+        self.data.is_zero()
+    }
 }
 
 //
@@ -94,12 +101,13 @@ impl_neg!(impl<T:AllocBlade,N,G> Neg for UnitBlade);
 impl_neg!(impl<T:AllocEven,N> Neg for Rotor);
 impl_neg!(impl<T:AllocOdd,N> Neg for Reflector);
 
-impl<T,U,N:Dim> Neg for Versor<T,N> where
-    T: AllocVersor<N>+Neg<Output=U>,
+impl<T, U, N: Dim> Neg for Versor<T, N>
+where
+    T: AllocVersor<N> + Neg<Output = U>,
     U: AllocVersor<N>,
 {
-    type Output = Versor<U,N>;
-    fn neg(self) -> Versor<U,N> {
+    type Output = Versor<U, N>;
+    fn neg(self) -> Versor<U, N> {
         match self {
             Versor::Even(r) => Versor::Even(-r),
             Versor::Odd(r) => Versor::Odd(-r),
@@ -107,13 +115,14 @@ impl<T,U,N:Dim> Neg for Versor<T,N> where
     }
 }
 
-impl<'a,T,U,N:Dim> Neg for &'a Versor<T,N> where
+impl<'a, T, U, N: Dim> Neg for &'a Versor<T, N>
+where
     T: AllocVersor<N>,
     U: AllocVersor<N>,
-    T: RefNeg<'a, Output=U>
+    T: RefNeg<'a, Output = U>,
 {
-    type Output = Versor<U,N>;
-    fn neg(self) -> Versor<U,N> {
+    type Output = Versor<U, N>;
+    fn neg(self) -> Versor<U, N> {
         match self {
             Versor::Even(r) => Versor::Even(r.ref_neg()),
             Versor::Odd(r) => Versor::Odd(r.ref_neg()),
@@ -123,7 +132,7 @@ impl<'a,T,U,N:Dim> Neg for &'a Versor<T,N> where
 
 //
 // Wedge and Dot
-// Unlike for Mul, only works for SimpleBlade, since these ops *can* give a non unit blade
+// Unlike for Mul, only works for SimpleBlade, since these ops *can* give a non-unit blade
 // from units
 //
 
@@ -164,20 +173,36 @@ impl_blade_op!(Rem.rem() where G1:DimSymSub<G2> == DimSymDiff);
 //Scalar multiplication
 //
 
-impl<T:AllocBlade<N,G>+MulAssign<T>+Clone,N:Dim,G:Dim> MulAssign<T> for SimpleBlade<T,N,G> {
-    fn mul_assign(&mut self, t: T) { self.data *= t }
+impl<T: AllocBlade<N, G> + MulAssign<T> + Clone, N: Dim, G: Dim> MulAssign<T>
+    for SimpleBlade<T, N, G>
+{
+    fn mul_assign(&mut self, t: T) {
+        self.data *= t
+    }
 }
 
-impl<'a, T:AllocBlade<N,G>+MulAssign<&'a T>,N:Dim,G:Dim> MulAssign<&'a T> for SimpleBlade<T,N,G> {
-    fn mul_assign(&mut self, t: &'a T) { self.data *= t }
+impl<'a, T: AllocBlade<N, G> + MulAssign<&'a T>, N: Dim, G: Dim> MulAssign<&'a T>
+    for SimpleBlade<T, N, G>
+{
+    fn mul_assign(&mut self, t: &'a T) {
+        self.data *= t
+    }
 }
 
-impl<T:AllocBlade<N,G>+DivAssign<T>+Clone,N:Dim,G:Dim> DivAssign<T> for SimpleBlade<T,N,G> {
-    fn div_assign(&mut self, t: T) { self.data /= t }
+impl<T: AllocBlade<N, G> + DivAssign<T> + Clone, N: Dim, G: Dim> DivAssign<T>
+    for SimpleBlade<T, N, G>
+{
+    fn div_assign(&mut self, t: T) {
+        self.data /= t
+    }
 }
 
-impl<'a, T:AllocBlade<N,G>+DivAssign<&'a T>,N:Dim,G:Dim> DivAssign<&'a T> for SimpleBlade<T,N,G> {
-    fn div_assign(&mut self, t: &'a T) { self.data /= t }
+impl<'a, T: AllocBlade<N, G> + DivAssign<&'a T>, N: Dim, G: Dim> DivAssign<&'a T>
+    for SimpleBlade<T, N, G>
+{
+    fn div_assign(&mut self, t: &'a T) {
+        self.data /= t
+    }
 }
 
 macro_rules! impl_scalar_binops {
@@ -295,7 +320,7 @@ macro_rules! impl_mul {
 
 }
 
-impl_mul!{
+impl_mul! {
 
     Rotor<T:AllocEven,N>    * Rotor<T:AllocEven,N>    == Rotor<T:AllocEven,N>;
     Rotor<T:AllocEven,N>    * Reflector<T:AllocOdd,N> == Reflector<T:AllocOdd,N>;
@@ -313,7 +338,7 @@ macro_rules! impl_unit_blade_mul {
         //
         //Note: All of these products result in a Versor.
         //Ideally, we'd have some sort of thing that could selectively pick either a Rotor or
-        //Reflector, but that gets.... messy. The trait bounds would get a little crazy and
+        //Reflector, but that gets.... messy. The trait bounds would get a little crazy, and
         //honestly it's a little bit easier to work with if the Output type is the same no matter
         //the grade.
         //
@@ -364,7 +389,7 @@ macro_rules! impl_unit_blade_mul {
 
 }
 
-impl_unit_blade_mul!{
+impl_unit_blade_mul! {
     UnitBlade<T:AllocBlade,N,G1> * UnitBlade<T:AllocBlade,N,G2>;
     UnitBlade<T:AllocBlade,N,G> * Rotor<T:AllocEven,N>;
     UnitBlade<T:AllocBlade,N,G> * Reflector<T:AllocOdd,N>;
@@ -426,7 +451,7 @@ macro_rules! impl_versor_mul {
     }
 }
 
-impl_versor_mul!{
+impl_versor_mul! {
     Versor<T:AllocVersor,N> * Versor<T:AllocVersor,N>;     |self,rhs,r| self, r*rhs, r*rhs;
     Versor<T:AllocVersor,N> * UnitBlade<T:AllocBlade,N,G>; |self,rhs,r| self, r*rhs, r*rhs;
     Versor<T:AllocVersor,N> * Rotor<T:AllocEven,N>;        |self,rhs,r| self, Even(r*rhs), Odd(r*rhs);
@@ -480,7 +505,7 @@ macro_rules! impl_div {
     };
 }
 
-impl_div!{
+impl_div! {
 
     UnitBlade<T:AllocBlade,N,G1> / UnitBlade<T:AllocBlade,N,G2> == Versor<T:AllocVersor,N>;
     UnitBlade<T:AllocBlade,N,G>  / Rotor<T:AllocEven,N>         == Versor<T:AllocVersor,N>;
@@ -567,51 +592,80 @@ impl_mul_div_assign!(
 // One
 //
 
-impl<T:AllocEven<N>+AddGroup+Mul<Output=T>+AllRefMul<T,AllOutput=T>+One+PartialEq, N:DimName> One for Rotor<T,N> {
+impl<
+        T: AllocEven<N> + AddGroup + Mul<Output = T> + AllRefMul<T, AllOutput = T> + One + PartialEq,
+        N: DimName,
+    > One for Rotor<T, N>
+{
+    fn one() -> Self {
+        Rotor { data: Even::one() }
+    }
+    fn set_one(&mut self) {
+        self.data.set_one()
+    }
     //TODO: maybe optimize with the assumption the norm is one
     //There are _some_ complications with negative signatures, but we should be able to check that
-    fn is_one(&self) -> bool { self.data.is_one() }
-    fn set_one(&mut self) { self.data.set_one()}
-    fn one() -> Self { Rotor { data: Even::one() } }
-}
-
-impl<T:AllocEven<N>, N:Dim> Rotor<T,N> {
-    pub fn one_generic(n: N) -> Self where T: One+Zero {
-        Rotor { data: Even::one_generic(n) }
+    fn is_one(&self) -> bool {
+        self.data.is_one()
     }
 }
 
-impl<T:AllocEven<Dyn>> RotorD<T> {
-    pub fn one_dyn(n: usize) -> Self where T: One+Zero {
+impl<T: AllocEven<N>, N: Dim> Rotor<T, N> {
+    pub fn one_generic(n: N) -> Self
+    where
+        T: One + Zero,
+    {
+        Rotor {
+            data: Even::one_generic(n),
+        }
+    }
+}
+
+impl<T: AllocEven<Dyn>> RotorD<T> {
+    pub fn one_dyn(n: usize) -> Self
+    where
+        T: One + Zero,
+    {
         Self::one_generic(Dyn(n))
     }
 }
 
-impl<T:AllocVersor<N>+AddGroup+Mul<Output=T>+AllRefMul<T,AllOutput=T>+One+PartialEq, N:DimName> One for Versor<T,N> {
-    fn one() -> Self { Versor::Even(Rotor::one()) }
-    fn is_one(&self) -> bool {
-        match self {
-            Versor::Even(r) => r.is_one(),
-            Versor::Odd(_) => false
-        }
+impl<
+        T: AllocVersor<N> + AddGroup + Mul<Output = T> + AllRefMul<T, AllOutput = T> + One + PartialEq,
+        N: DimName,
+    > One for Versor<T, N>
+{
+    fn one() -> Self {
+        Versor::Even(Rotor::one())
     }
     fn set_one(&mut self) {
         match self {
             Versor::Even(r) => r.set_one(),
-            Versor::Odd(_) => *self = Self::one()
+            Versor::Odd(_) => *self = Self::one(),
         }
     }
-
+    fn is_one(&self) -> bool {
+        match self {
+            Versor::Even(r) => r.is_one(),
+            Versor::Odd(_) => false,
+        }
+    }
 }
 
-impl<T:AllocVersor<N>, N:Dim> Versor<T,N> {
-    pub fn one_generic(n: N) -> Self where T: One+Zero {
+impl<T: AllocVersor<N>, N: Dim> Versor<T, N> {
+    pub fn one_generic(n: N) -> Self
+    where
+        T: One + Zero,
+    {
         Versor::Even(Rotor::one_generic(n))
     }
 }
 
-impl<T:AllocVersor<Dyn>> VersorD<T> {
-    pub fn one_dyn(n: usize) -> Self where T: One+Zero {
+impl<T: AllocVersor<Dyn>> VersorD<T> {
+    pub fn one_dyn(n: usize) -> Self
+    where
+        T: One + Zero,
+    {
         Self::one_generic(Dyn(n))
     }
 }

@@ -1,7 +1,6 @@
-
-use num_traits::{One, Inv};
-use std::ops::{Neg, Mul, MulAssign, Div, DivAssign};
-use std::fmt::{Formatter, Debug, Display, Binary, Result as FmtResult, Alignment};
+use num_traits::{Inv, One};
+use std::fmt::{Alignment, Binary, Debug, Display, Formatter, Result as FmtResult};
+use std::ops::{Div, DivAssign, Mul, MulAssign, Neg};
 
 use crate::base::*;
 
@@ -14,11 +13,10 @@ type Bits = i32;
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub struct BasisBlade {
-    bits: Bits
+    bits: Bits,
 }
 
 impl BasisBlade {
-
     /// The maximum number of dimensions supported. This is currently 31
     ///
     /// This limit was put in place so that no dynamic allocation is required for BasisBlade and
@@ -37,8 +35,10 @@ impl BasisBlade {
 
     /// Quickly does `(-1)^n`
     #[inline(always)]
-    const fn neg_one_pow(n:usize) -> BasisBlade {
-        BasisBlade { bits:((n & 1) as Bits) << Self::MAX_DIM }
+    const fn neg_one_pow(n: usize) -> BasisBlade {
+        BasisBlade {
+            bits: ((n & 1) as Bits) << Self::MAX_DIM,
+        }
     }
 
     ///
@@ -49,11 +49,15 @@ impl BasisBlade {
     ///
     #[inline(always)]
     const fn unchecked_fast_mul(self, rhs: BasisBlade) -> BasisBlade {
-        BasisBlade { bits: self.bits ^ rhs.bits }
+        BasisBlade {
+            bits: self.bits ^ rhs.bits,
+        }
     }
 
     #[cfg(test)]
-    pub(crate) const fn from_bits(bits:Bits) -> BasisBlade { BasisBlade { bits } }
+    pub(crate) const fn from_bits(bits: Bits) -> BasisBlade {
+        BasisBlade { bits }
+    }
 
     ///
     /// Computes the minimum dimension this `BasisBlade` is contained in
@@ -124,23 +128,27 @@ impl BasisBlade {
     ///
     /// Clears the sign bit
     ///
-    /// This isn't `pub` since there is non-arbitry choice for when a basis blade is negative
+    /// This isn't `pub` since there is non-arbitrary choice for when a basis blade is negative
     /// or positive. This is simply an internal function relative the internal representation.
     ///
     pub(crate) const fn abs(self) -> BasisBlade {
         //mask out the first bit
-        BasisBlade { bits: self.bits & Bits::MAX }
+        BasisBlade {
+            bits: self.bits & Bits::MAX,
+        }
     }
 
     ///
     /// Gets the sign bit as either `BasisBlade::one()` or `-BasisBlade::one()`
     ///
-    /// This isn't `pub` since there is non-arbitry choice for when a basis blade is negative
+    /// This isn't `pub` since there is non-arbitrary choice for when a basis blade is negative
     /// or positive. This is simply an internal function relative the internal representation.
     ///
     pub(crate) const fn sign(self) -> BasisBlade {
         //get just the first bit
-        BasisBlade { bits: self.bits & Bits::MIN }
+        BasisBlade {
+            bits: self.bits & Bits::MIN,
+        }
     }
 
     pub(crate) const fn positive(self) -> bool {
@@ -167,10 +175,12 @@ impl BasisBlade {
 
         //test if the grade is 2 or 3 mod 4 by masking out the 2nd bit
         //and then shifting that bit to the leading position
-        let sign = (g & 0b10) << (Self::MAX_DIM-1);
+        let sign = (g & 0b10) << (Self::MAX_DIM - 1);
 
         //multiply self by sign
-        BasisBlade { bits: self.bits ^ sign }
+        BasisBlade {
+            bits: self.bits ^ sign,
+        }
     }
 
     /// Negates if [`grade`](BasisBlade::grade) is odd
@@ -188,10 +198,10 @@ impl BasisBlade {
         //required to align all the basis vectors
 
         const fn compute_swaps(a: Bits, b: Bits) -> usize {
-            if a==0 {
+            if a == 0 {
                 0
             } else {
-                (a&b).count_ones() as usize + compute_swaps(a>>1, b)
+                (a & b).count_ones() as usize + compute_swaps(a >> 1, b)
             }
         }
         let swaps = compute_swaps(a >> 1, b);
@@ -206,7 +216,9 @@ impl BasisBlade {
     }
 
     /// Division for const expressions
-    pub const fn const_div(self, rhs: Self) -> Self { self.const_mul(rhs.reverse()) }
+    pub const fn const_div(self, rhs: Self) -> Self {
+        self.const_mul(rhs.reverse())
+    }
 
     ///
     /// Returns the nth basis vector
@@ -215,7 +227,10 @@ impl BasisBlade {
     ///
     pub fn basis_vector(n: usize) -> BasisBlade {
         if n >= Self::MAX_DIM {
-            panic!("Only Vectors up to dimension {} are currently supported", Self::MAX_DIM )
+            panic!(
+                "Only Vectors up to dimension {} are currently supported",
+                Self::MAX_DIM
+            )
         }
         BasisBlade::const_basis_vector(n)
     }
@@ -241,7 +256,7 @@ impl BasisBlade {
     ///    but this allows for the very nice properties:
     ///    - The components of (most) blades will be the exact same (up to sign) as its dual,
     ///      potentially speeding up computation
-    ///    - A psuedovector for a hyperplane will have the same components as its normal, simplifying
+    ///    - A pseudovector for a hyperplane will have the same components as its normal, simplifying
     ///      the code for making planes.
     /// 2. When going up in dimension, any components lower dimension should stay grouped in the same
     ///    order with the same signs, preferably at the beginning or end of the components in the
@@ -264,28 +279,32 @@ impl BasisBlade {
     /// 4. if `g>n/2` and `i>binom(n-1,n-g)`, then
     ///    `basis_blade(n,g,i) == basis_blade(n-1,g,i-binom(n-1,n-g))`
     ///
-    /// 5. for `g<n/2`, `basis_blade(n,g,i) == basis_blade(n,n-g,i) / psuedoscalar(n)`
-    ///    - Lemma #1: for `g>n/2`, `basis_blade(n,g,i) == basis_blade(n,n-g,i) * psuedoscalar(n)`
+    /// 5. for `g<n/2`, `basis_blade(n,g,i) == basis_blade(n,n-g,i) / pseudoscalar(n)`
+    ///    - Lemma #1: for `g>n/2`, `basis_blade(n,g,i) == basis_blade(n,n-g,i) * pseudoscalar(n)`
     ///
     /// 6. for `g==n/2`, `i<binom(n,g)/2`,
-    ///    `basis_blade(n,g,i) == basis_blade(n,n-g,i+binom(n,g)/2) / psuedoscalar(n)`
+    ///    `basis_blade(n,g,i) == basis_blade(n,n-g,i+binom(n,g)/2) / pseudoscalar(n)`
     ///    - Lemma #2: for `g==n/2`, `i>binom(n,g)/2`,
-    ///      `basis_blade(n,g,i) == basis_blade(n,n-g,i-binom(n,g)/2) * psuedoscalar(n)`
+    ///      `basis_blade(n,g,i) == basis_blade(n,n-g,i-binom(n,g)/2) * pseudoscalar(n)`
     ///
-    pub fn basis_blade(n:usize, g:usize, i:usize) -> BasisBlade {
-
+    pub fn basis_blade(n: usize, g: usize, i: usize) -> BasisBlade {
         if cfg!(debug_assertions) {
             if n >= Self::MAX_DIM {
-                panic!("Only Blades up to dimension {} are currently supported", Self::MAX_DIM );
+                panic!(
+                    "Only Blades up to dimension {} are currently supported",
+                    Self::MAX_DIM
+                );
             }
 
-            if g>n || i>binom(n,g) {
-                panic!("No basis {}-dimensional blade of grade {} at index {}", n, g, i);
+            if g > n || i > binom(n, g) {
+                panic!(
+                    "No basis {}-dimensional blade of grade {} at index {}",
+                    n, g, i
+                );
             }
         }
 
         Self::const_basis_blade(n, g, i)
-
     }
 
     //Rule #0: if grade==0, then the basis is just the identity
@@ -294,127 +313,129 @@ impl BasisBlade {
     //Rule #3: if g> n/2 and i>binom(n-1,n-g), then
     //      basis_blade(n,g,i) == basis_blade(n-1,g,i-binom(n-1,n-g))
     //
-    //Rule #4: for g<n/2, basis_blade(n,g,i) == basis_blade(n,n-g,i) / psuedoscalar(n)
-    //Lemma #1: for g>n/2, basis_blade(n,g,i) == basis_blade(n,n-g,i) * psuedoscalar(n)
+    //Rule #4: for g<n/2, basis_blade(n,g,i) == basis_blade(n,n-g,i) / pseudoscalar(n)
+    //Lemma #1: for g>n/2, basis_blade(n,g,i) == basis_blade(n,n-g,i) * pseudoscalar(n)
     //
     //Rule #5: for g==n/2, i<binom(n,g)/2,
-    //      basis_blade(n,g,i) == basis_blade(n,n-g,i+binom(n,g)/2) / psuedoscalar(n)
+    //      basis_blade(n,g,i) == basis_blade(n,n-g,i+binom(n,g)/2) / pseudoscalar(n)
     //
     //Lemma #2: for g==n/2, i>binom(n,g)/2,
-    //      basis_blade(n,g,i) == basis_blade(n,n-g,i-binom(n,g)/2) * psuedoscalar(n)
+    //      basis_blade(n,g,i) == basis_blade(n,n-g,i-binom(n,g)/2) * pseudoscalar(n)
 
-
-    const fn const_undual_basis(n:usize, g:usize, i:usize) -> BasisBlade {
-
+    const fn const_undual_basis(n: usize, g: usize, i: usize) -> BasisBlade {
         //invalid basis vectors
-        if g>n || i>binom(n,g) { return Self::ONE; }
+        if g > n || i > binom(n, g) {
+            return Self::ONE;
+        }
 
-        if 2*g < n {
+        if 2 * g < n {
             //Rule #3
-            Self::const_basis_blade(n, n-g, i)
-        } else if 2*g == n {
-
+            Self::const_basis_blade(n, n - g, i)
+        } else if 2 * g == n {
             //Rule #5
-            let prev_count = binom(n,g)/2;
+            let prev_count = binom(n, g) / 2;
             if i < prev_count {
                 Self::const_basis_blade(n, g, i + prev_count)
             } else {
-                let sign = Self::neg_one_pow(n*(n-1)/2);
+                let sign = Self::neg_one_pow(n * (n - 1) / 2);
                 Self::const_basis_blade(n, g, i - prev_count).unchecked_fast_mul(sign)
             }
-
         } else {
             //Rule #4
             //the sign converts from dual to undual
-            let sign = Self::neg_one_pow(n*(n-1)/2);
-            Self::const_basis_blade(n, n-g, i).unchecked_fast_mul(sign)
+            let sign = Self::neg_one_pow(n * (n - 1) / 2);
+            Self::const_basis_blade(n, n - g, i).unchecked_fast_mul(sign)
         }
-
-
     }
 
     /// Exactly like [`basis_blade()`](BasisBlade::basis_blade) but made `const` by removing some debug runtime checks
-    pub const fn const_basis_blade(n:usize, g:usize, i:usize) -> BasisBlade {
-
+    pub const fn const_basis_blade(n: usize, g: usize, i: usize) -> BasisBlade {
         //invalid basis vectors
-        if g>n || i>binom(n,g) { return Self::ONE; }
+        if g > n || i > binom(n, g) {
+            return Self::ONE;
+        }
 
         //From Rule #0
-        if g==0 { return Self::ONE; }
+        if g == 0 {
+            return Self::ONE;
+        }
 
         //From Rule #1
-        if g==1 { return Self::const_basis_vector(i); }
+        if g == 1 {
+            return Self::const_basis_vector(i);
+        }
 
-        //The below optimizations for applying Rules 4-5 only work for n>2, so we hardcode n==2
-        if n==2 && g==2 && i==0 { return BasisBlade { bits: 0b11 }; }
+        //The below optimizations for applying Rules 4-5 only work for n>2, so hardcode n==2
+        if n == 2 && g == 2 && i == 0 {
+            return BasisBlade { bits: 0b11 };
+        }
 
-        if 2*g < n {
+        if 2 * g < n {
             //the number of elements of this grade in the prev dimension
-            let count_prev = binom(n-1,g);
+            let count_prev = binom(n - 1, g);
 
             if i < count_prev {
                 //From Rule #2
-                Self::const_basis_blade(n-1,g,i)
+                Self::const_basis_blade(n - 1, g, i)
             } else {
-
                 //From Rule #4:
-                //  basis_blade(n,g,i) = basis_blade(n,n-g,i) / psuedoscalar(n)
+                //  basis_blade(n,g,i) = basis_blade(n,n-g,i) / pseudoscalar(n)
                 //Since g < n/2, n-g > n/2, and
                 //Since i > binom(n-1, g) = binom(n-1, n - (n-g))
                 //By Rule #3: letting j = i-binom(n-1, n - (n-g)) = i - binom(n-1, g)
-                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,j) / psuedoscalar(n)
-                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,j) * psuedoscalar(n).inv()
-                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,j) * (e_n * psuedoscalar(n-1)).inv()
-                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,j) * psuedoscalar(n-1).inv() * e_n
-                //  basis_blade(n,g,i) = (basis_blade(n-1,n-g,j) / psuedoscalar(n-1)) * e_n
+                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,j) / pseudoscalar(n)
+                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,j) * pseudoscalar(n).inv()
+                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,j) * (e_n * pseudoscalar(n-1)).inv()
+                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,j) * pseudoscalar(n-1).inv() * e_n
+                //  basis_blade(n,g,i) = (basis_blade(n-1,n-g,j) / pseudoscalar(n-1)) * e_n
                 //Now since n-g > n/2, n-g > (n-1)/2, so:
                 //From Rule #4 again:
                 //  basis_blade(n,g,i) = basis_blade(n-1,(n-1)-(n-g),j) * e_n
                 //  basis_blade(n,g,i) = basis_blade(n-1,g-1,j) * e_n
 
                 let j = i - count_prev;
-                let prev_blade = Self::const_basis_blade(n-1, g-1, j);
-                let e_n = Self::const_basis_vector(n-1);
+                let prev_blade = Self::const_basis_blade(n - 1, g - 1, j);
+                let e_n = Self::const_basis_vector(n - 1);
 
                 //since prev_blade.dim() < n and we're doing right-mul by e_n, we can just
                 //multiply by doing the XOR of the bits
-                BasisBlade { bits: prev_blade.bits ^ e_n.bits }
-
+                BasisBlade {
+                    bits: prev_blade.bits ^ e_n.bits,
+                }
             }
-        } else if 2*g==n {
+        } else if 2 * g == n {
             //the number of elements of this grade in the prev dimension
-            let count = binom(n,g);
+            let count = binom(n, g);
 
-            if i < count/2 {
+            if i < count / 2 {
                 //From Rule #2
-                Self::const_basis_blade(n-1,g,i)
+                Self::const_basis_blade(n - 1, g, i)
             } else {
                 //From Lemma #2 we can derive a fact very similar to the above using the
                 //exact same logic
 
                 //TODO: explain
 
-                let j = i - count/2;
-                let prev_blade = Self::const_basis_blade(n-1, g-1, j);
-                let e_n = Self::const_basis_vector(n-1);
-                let sign = Self::neg_one_pow((n-1) * n * (n-1) / 2);
+                let j = i - count / 2;
+                let prev_blade = Self::const_basis_blade(n - 1, g - 1, j);
+                let e_n = Self::const_basis_vector(n - 1);
+                let sign = Self::neg_one_pow((n - 1) * n * (n - 1) / 2);
 
                 //like above, we can mul just using XOR
                 prev_blade.unchecked_fast_mul(e_n).unchecked_fast_mul(sign)
             }
         } else {
             //the number of elements of the *dual* grade in the prev dimension
-            let count_prev_dual = binom(n-1, n-g);
+            let count_prev_dual = binom(n - 1, n - g);
             if i < count_prev_dual {
-
                 //From Lemma #1
-                //  basis_blade(n,g,i) = basis_blade(n,n-g,i) * psuedoscalar(n)
+                //  basis_blade(n,g,i) = basis_blade(n,n-g,i) * pseudoscalar(n)
                 //Since g > n/2, n-g < n/2
                 //Since i < binom(n-1, n-g)
                 //By Rule #3:
-                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,i) * psuedoscalar(n)
-                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,i) * e_n * psuedoscalar(n-1)
-                //  basis_blade(n,g,i) = (-1)^n * basis_blade(n-1,n-g,i) * psuedoscalar(n-1) * e_n
+                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,i) * pseudoscalar(n)
+                //  basis_blade(n,g,i) = basis_blade(n-1,n-g,i) * e_n * pseudoscalar(n-1)
+                //  basis_blade(n,g,i) = (-1)^n * basis_blade(n-1,n-g,i) * pseudoscalar(n-1) * e_n
                 //Now we have two cases:
                 //If g > (n-1)/2: We can use Rule #4 again:
                 //  basis_blade(n,g,i) = (-1)^n * basis_blade(n-1,(n-1)-(n-g),i) * e_n
@@ -424,19 +445,17 @@ impl BasisBlade {
                 //  basis_blade(n,g,i) = (-1)^n * basis_blade(n-1,g-1,j) * e_n
                 //where j = i+binom(n-1,g-1)/2 if i<binom(n-1,g-1)/2 or j = i-binom(n-1,g-1)/2 otherwise
 
-                let prev_blade = Self::const_undual_basis(n-1,n-g,i);
-                let e_n = Self::const_basis_vector(n-1);
-                let sign = Self::neg_one_pow(n-1);
+                let prev_blade = Self::const_undual_basis(n - 1, n - g, i);
+                let e_n = Self::const_basis_vector(n - 1);
+                let sign = Self::neg_one_pow(n - 1);
 
                 //like above, we can multiply everything together just using XOR
                 prev_blade.unchecked_fast_mul(e_n).unchecked_fast_mul(sign)
-
             } else {
                 //From Rule #3
-                Self::const_basis_blade(n-1,g,i-count_prev_dual)
+                Self::const_basis_blade(n - 1, g, i - count_prev_dual)
             }
         }
-
     }
 
     /// Gets the `i`th basis blade in the even subalgebra for dimension `n`
@@ -444,7 +463,7 @@ impl BasisBlade {
         let mut i = i;
         for (g, binom) in components_of(n).enumerate().step_by(2) {
             if binom > i {
-                return Self::basis_blade(n,g,i);
+                return Self::basis_blade(n, g, i);
             } else {
                 i -= binom;
             }
@@ -458,7 +477,7 @@ impl BasisBlade {
         let mut i = i;
         for (g, binom) in components_of(n).enumerate().skip(1).step_by(2) {
             if binom > i {
-                return Self::basis_blade(n,g,i);
+                return Self::basis_blade(n, g, i);
             } else {
                 i -= binom;
             }
@@ -472,7 +491,7 @@ impl BasisBlade {
         let mut i = i;
         for (g, binom) in components_of(n).enumerate() {
             if binom > i {
-                return Self::basis_blade(n,g,i);
+                return Self::basis_blade(n, g, i);
             } else {
                 i -= binom;
             }
@@ -482,57 +501,64 @@ impl BasisBlade {
     }
 
     const fn get_index_sign_in(self, n: usize, g: usize) -> (usize, bool) {
-
         //TODO: explain
 
-        const fn sign_pow(n: usize) -> bool { (n&1)==1 }
+        const fn sign_pow(n: usize) -> bool {
+            (n & 1) == 1
+        }
 
-        if n==0 || g==0 { return (0, self.positive()); }
+        if n == 0 || g == 0 {
+            return (0, self.positive());
+        }
 
-        let e_n = Self::const_basis_vector(n-1);
+        let e_n = Self::const_basis_vector(n - 1);
         let contains_e_n = (self.bits & e_n.bits) != 0;
 
         if g == 1 {
-            if contains_e_n { (n-1, self.positive()) } else { self.get_index_sign_in(n-1, g) }
-        } else if 2*g < n {
             if contains_e_n {
-                let (index, sign) = self.unchecked_fast_mul(e_n).get_index_sign_in(n-1, g-1);
-                (index + binom(n-1, g), sign)
+                (n - 1, self.positive())
             } else {
-                self.get_index_sign_in(n-1, g)
+                self.get_index_sign_in(n - 1, g)
             }
-        } else if 2*g == n {
+        } else if 2 * g < n {
             if contains_e_n {
-                let (index, sign) = self.unchecked_fast_mul(e_n).get_index_sign_in(n-1, g-1);
-                (index + binom(n-1, g), sign ^ sign_pow((n-1) * n * (n-1) / 2))
+                let (index, sign) = self.unchecked_fast_mul(e_n).get_index_sign_in(n - 1, g - 1);
+                (index + binom(n - 1, g), sign)
             } else {
-                self.get_index_sign_in(n-1, g)
+                self.get_index_sign_in(n - 1, g)
+            }
+        } else if 2 * g == n {
+            if contains_e_n {
+                let (index, sign) = self.unchecked_fast_mul(e_n).get_index_sign_in(n - 1, g - 1);
+                (
+                    index + binom(n - 1, g),
+                    sign ^ sign_pow((n - 1) * n * (n - 1) / 2),
+                )
+            } else {
+                self.get_index_sign_in(n - 1, g)
             }
         } else {
             if contains_e_n {
+                let (index, sign) = self.unchecked_fast_mul(e_n).get_index_sign_in(n - 1, g - 1);
+                let sign = sign ^ sign_pow(n - 1);
 
-                let (index, sign) = self.unchecked_fast_mul(e_n).get_index_sign_in(n-1, g-1);
-                let sign = sign ^ sign_pow(n-1);
-
-                if 2*(g-1) == n-1 {
-                    let count = binom(n-1, g-1);
-                    if index < count/2 {
-                        ((index + count/2), sign ^ sign_pow(n * (n-1) / 2))
+                if 2 * (g - 1) == n - 1 {
+                    let count = binom(n - 1, g - 1);
+                    if index < count / 2 {
+                        (index + count / 2, sign ^ sign_pow(n * (n - 1) / 2))
                     } else {
-                        ((index - count/2), sign)
+                        (index - count / 2, sign)
                     }
-                } else if g==2 && n==2 {
+                } else if g == 2 && n == 2 {
                     (index, self.positive())
                 } else {
                     (index, sign)
                 }
-
             } else {
-                let (index, sign) = self.get_index_sign_in(n-1, g);
-                (index + binom(n-1, n-g), sign)
+                let (index, sign) = self.get_index_sign_in(n - 1, g);
+                (index + binom(n - 1, n - g), sign)
             }
         }
-
     }
 
     /// Gets the index and sign of this basis blade in a `Blade` of dimension `n`
@@ -543,44 +569,53 @@ impl BasisBlade {
 
     /// Gets the index and sign of this basis blade in an `Even` of dimension `n`
     pub const fn even_index_sign(&self, n: usize) -> (usize, bool) {
-        if self.grade()%2 == 1 { return (0,self.positive()); }
+        if self.grade() % 2 == 1 {
+            return (0, self.positive());
+        }
         let (i, sign) = self.blade_index_sign(n);
 
         //TODO: optimize by having a progressive value of the binomial coefficient
-        const fn get_start(n:usize, g:usize) -> usize {
-            if g<=1 { return 0; }
-            get_start(n, g-2) + binom(n,g-2)
+        const fn get_start(n: usize, g: usize) -> usize {
+            if g <= 1 {
+                return 0;
+            }
+            get_start(n, g - 2) + binom(n, g - 2)
         }
 
-        (get_start(n,self.grade()) + i, sign)
+        (get_start(n, self.grade()) + i, sign)
     }
 
     /// Gets the index and sign of this basis blade in an `Odd` of dimension `n`
     pub const fn odd_index_sign(&self, n: usize) -> (usize, bool) {
-        if self.grade().is_multiple_of(2) { return (0,self.positive()); }
+        if self.grade().is_multiple_of(2) {
+            return (0, self.positive());
+        }
         let (i, sign) = self.blade_index_sign(n);
 
         //TODO: optimize by having a progressive value of the binomial coefficient
-        const fn get_start(n:usize, g:usize) -> usize {
-            if g<=1 { return 0; }
-            get_start(n, g-2) + binom(n,g-2)
+        const fn get_start(n: usize, g: usize) -> usize {
+            if g <= 1 {
+                return 0;
+            }
+            get_start(n, g - 2) + binom(n, g - 2)
         }
 
-        (get_start(n,self.grade()) + i, sign)
+        (get_start(n, self.grade()) + i, sign)
     }
 
     /// Gets the index and sign of this basis blade in a `Multivector` of dimension `n`
     pub const fn multivector_index_sign(&self, n: usize) -> (usize, bool) {
         let (i, sign) = self.blade_index_sign(n);
 
-        const fn get_start(n:usize, g:usize) -> usize {
-            if g==0 { return 0; }
-            get_start(n, g-1) + binom(n,g-1)
+        const fn get_start(n: usize, g: usize) -> usize {
+            if g == 0 {
+                return 0;
+            }
+            get_start(n, g - 1) + binom(n, g - 1)
         }
 
-        (get_start(n,self.grade()) + i, sign)
+        (get_start(n, self.grade()) + i, sign)
     }
-
 }
 
 impl Binary for BasisBlade {
@@ -590,58 +625,53 @@ impl Binary for BasisBlade {
 }
 
 impl Debug for BasisBlade {
-    fn fmt(&self, f: &mut Formatter) -> FmtResult { Display::fmt(self, f) }
+    fn fmt(&self, f: &mut Formatter) -> FmtResult {
+        Display::fmt(self, f)
+    }
 }
 
 impl Display for BasisBlade {
     fn fmt(&self, f: &mut Formatter) -> FmtResult {
-
         //converts a number into an iterator of subscript characters
-        fn subscript_digits(mut n: usize) -> impl Iterator<Item=char> {
-
+        fn subscript_digits(mut n: usize) -> impl Iterator<Item = char> {
             //find the greatest power of 10 less than or equal to n
             let mut div = 1;
             let mut digits = 1;
-            while div*10 <= n {
+            while div * 10 <= n {
                 div *= 10;
                 digits += 1;
             }
 
             //loop from most sig digit to least
-            (0..digits).map(
-                move |_| {
-                    let (q, r) = (n/div, n%div);
-                    let digit = unsafe { char::from_u32_unchecked(0x2080 + q as u32) };
-                    n = r;
-                    div /= 10;
-                    digit
-                }
-            )
-
+            (0..digits).map(move |_| {
+                let (q, r) = (n / div, n % div);
+                let digit = unsafe { char::from_u32_unchecked(0x2080 + q as u32) };
+                n = r;
+                div /= 10;
+                digit
+            })
         }
 
         let dim = self.dim();
         let grade = self.grade();
 
         //if we should use a '-' sign instead of swapping
-        let minus_mode = f.sign_minus() || grade<=1;
+        let minus_mode = f.sign_minus() || grade <= 1;
 
         //if a sign should be printed
         let do_sign = f.sign_plus() || minus_mode && self.negative();
 
-        //if each vector should have it's own 'e'. this is required for dim>=10
+        //if each vector should have its own 'e'. this is required for dim>=10
         //as if we don't, we get ambiguity on if a digit is another vector or in the 10s place
-        let separate_e = dim>=10;
+        let separate_e = dim >= 10;
 
-        let num_chars = {
-            (if do_sign { 1 } else { 0 }) +
-            (if separate_e { 2*grade } else { 1+grade })
-        };
+        let num_chars =
+            { (if do_sign { 1 } else { 0 }) + (if separate_e { 2 * grade } else { 1 + grade }) };
 
         let padding = {
             match f.width() {
                 None => 0,
-                Some(w) => w.saturating_sub(num_chars)
+                Some(w) => w.saturating_sub(num_chars),
             }
         };
 
@@ -656,7 +686,9 @@ impl Display for BasisBlade {
         //writes a single basis vector with subscript i
         //if dim>=10, it adds an 'e'
         let write_vector = |f: &mut Formatter, i| {
-            if separate_e { write!(f, "e")?; }
+            if separate_e {
+                write!(f, "e")?;
+            }
             for d in subscript_digits(i) {
                 write!(f, "{}", d)?;
             }
@@ -666,8 +698,8 @@ impl Display for BasisBlade {
         //do the padding on the left
         match f.align() {
             Some(Alignment::Right) => do_padding(f, padding)?,
-            Some(Alignment::Center) => do_padding(f, padding/2)?,
-            _ => ()
+            Some(Alignment::Center) => do_padding(f, padding / 2)?,
+            _ => (),
         }
 
         //for prepending a sign
@@ -680,18 +712,18 @@ impl Display for BasisBlade {
         }
 
         //if the dim<10 we can write all the vectors as subscripts of one 'e'
-        if !separate_e { write!(f, "e")?; }
+        if !separate_e {
+            write!(f, "e")?;
+        }
 
         //if we are in minus mode or positive, we don't want to do any swaps
         if minus_mode || self.positive() {
-
-            //just print out all vectors apart of this blade in ascending order
+            //just print out all vectors apart from this blade in ascending order
             for i in 0..Self::MAX_DIM {
-                if ((1<<i) & self.bits) != 0 {
-                    write_vector(f, i+1)?;
+                if ((1 << i) & self.bits) != 0 {
+                    write_vector(f, i + 1)?;
                 }
             }
-
         } else {
             //else, we swap the first two vectors to negate the basis blade
 
@@ -699,91 +731,107 @@ impl Display for BasisBlade {
             let mut start = true;
 
             for i in 0..Self::MAX_DIM {
-                if ((1<<i) & self.bits) != 0 {
-
+                if ((1 << i) & self.bits) != 0 {
                     match first {
                         //store the first vector
                         None => first = Some(i),
 
                         //if we've already stored the first, print the second then the first
                         Some(j) => {
-                            write_vector(f, i+1)?;
+                            write_vector(f, i + 1)?;
                             if start {
-                                write_vector(f, j+1)?;
+                                write_vector(f, j + 1)?;
                                 start = false;
                             }
                         }
                     }
-
                 }
             }
-
         }
 
         //do the padding on the left
         match f.align() {
             Some(Alignment::Left) | None => do_padding(f, padding)?,
-            Some(Alignment::Center) => do_padding(f, padding - padding/2)?,
-            _ => ()
+            Some(Alignment::Center) => do_padding(f, padding - padding / 2)?,
+            _ => (),
         }
 
         Ok(())
-
     }
 }
 
 impl One for BasisBlade {
-    fn one() -> Self { Self::ONE }
+    fn one() -> Self {
+        Self::ONE
+    }
 }
 
 impl Neg for BasisBlade {
     type Output = Self;
     fn neg(self) -> Self {
         //flip the first bit
-        BasisBlade { bits: self.bits ^ Bits::MIN }
+        BasisBlade {
+            bits: self.bits ^ Bits::MIN,
+        }
     }
 }
 
 impl Inv for BasisBlade {
     type Output = Self;
-    fn inv(self) -> Self { self.reverse() }
+    fn inv(self) -> Self {
+        self.reverse()
+    }
 }
 
 impl Mul for BasisBlade {
     type Output = Self;
-    fn mul(self, rhs: Self) -> Self { self.const_mul(rhs) }
+    fn mul(self, rhs: Self) -> Self {
+        self.const_mul(rhs)
+    }
 }
 
 impl Div for BasisBlade {
     type Output = Self;
-    fn div(self, rhs: Self) -> Self { self.const_div(rhs) }
+    fn div(self, rhs: Self) -> Self {
+        self.const_div(rhs)
+    }
 }
 
 macro_rules! impl_bin_op {
     ($Op:ident.$op:ident() $Assign:ident.$assign:ident()) => {
         impl<'a> $Op<&'a BasisBlade> for BasisBlade {
             type Output = BasisBlade;
-            fn $op(self, rhs: &'a BasisBlade) -> BasisBlade { self.$op(*rhs) }
+            fn $op(self, rhs: &'a BasisBlade) -> BasisBlade {
+                self.$op(*rhs)
+            }
         }
 
         impl<'a> $Op<BasisBlade> for &'a BasisBlade {
             type Output = BasisBlade;
-            fn $op(self, rhs: BasisBlade) -> BasisBlade { (*self).$op(rhs) }
+            fn $op(self, rhs: BasisBlade) -> BasisBlade {
+                (*self).$op(rhs)
+            }
         }
 
-        impl<'a,'b> $Op<&'b BasisBlade> for &'a BasisBlade {
+        impl<'a, 'b> $Op<&'b BasisBlade> for &'a BasisBlade {
             type Output = BasisBlade;
-            fn $op(self, rhs: &'b BasisBlade) -> BasisBlade { (*self).$op(*rhs) }
+            fn $op(self, rhs: &'b BasisBlade) -> BasisBlade {
+                (*self).$op(*rhs)
+            }
         }
 
         impl $Assign for BasisBlade {
-            fn $assign(&mut self, rhs: Self) { *self = self.$op(rhs) }
+            fn $assign(&mut self, rhs: Self) {
+                *self = self.$op(rhs)
+            }
         }
 
         impl<'a> $Assign<&'a BasisBlade> for BasisBlade {
-            fn $assign(&mut self, rhs: &'a BasisBlade) { *self = self.$op(rhs) }
+            fn $assign(&mut self, rhs: &'a BasisBlade) {
+                *self = self.$op(rhs)
+            }
         }
-    }
+    };
 }
 
 impl_bin_op!(Mul.mul() MulAssign.mul_assign());
@@ -818,7 +866,6 @@ mod tests {
 
     #[test]
     fn display() {
-
         macro_rules! test_fmt {
             ($e:expr; $fmt:literal $neg_alt:literal) => {
                 assert_eq!(format!("{:-}", $e), $fmt);
@@ -830,7 +877,7 @@ mod tests {
                 assert_eq!(format!("{:?}", $e), $fmt);
                 assert_eq!(format!("{:-?}", -$e), concat!("-", $fmt));
                 assert_eq!(format!("{:?}", -$e), $neg_alt);
-            }
+            };
         }
 
         assert_eq!(format!("{}", e), "e");
@@ -851,7 +898,6 @@ mod tests {
         test_fmt!(e234; "e₂₃₄" "e₃₂₄");
         test_fmt!(e1234; "e₁₂₃₄" "e₂₁₃₄");
 
-
         let e9 = BasisBlade::basis_vector(8);
 
         test_fmt!(e9; "e₉" "-e₉");
@@ -868,13 +914,10 @@ mod tests {
         test_fmt!(e10*e11; "e₁₀e₁₁" "e₁₁e₁₀");
         test_fmt!(e1*e11; "e₁e₁₁" "e₁₁e₁");
         test_fmt!(e1*e2*e11; "e₁e₂e₁₁" "e₂e₁e₁₁");
-
-
     }
 
     #[test]
     fn abs() {
-
         macro_rules! test_abs {
             ($($e:ident)*) => {
                 $(
@@ -889,7 +932,6 @@ mod tests {
 
     #[test]
     fn sign() {
-
         macro_rules! test_sign {
             ($($e:ident)*) => {
                 $(
@@ -908,30 +950,27 @@ mod tests {
 
     macro_rules! test_mul {
         ($b1:ident*$b2:ident == $b3:expr; $commutative:literal) => {
-
-            assert_eq!( $b1 * $b2,  $b3);
+            assert_eq!($b1 * $b2, $b3);
             assert_eq!(-$b1 * $b2, -$b3);
-            assert_eq!( $b1 *-$b2, -$b3);
-            assert_eq!(-$b1 *-$b2,  $b3);
+            assert_eq!($b1 * -$b2, -$b3);
+            assert_eq!(-$b1 * -$b2, $b3);
 
             if $commutative {
-                assert_eq!( $b2 * $b1,  $b3);
+                assert_eq!($b2 * $b1, $b3);
                 assert_eq!(-$b2 * $b1, -$b3);
-                assert_eq!( $b2 *-$b1, -$b3);
-                assert_eq!(-$b2 *-$b1,  $b3);
+                assert_eq!($b2 * -$b1, -$b3);
+                assert_eq!(-$b2 * -$b1, $b3);
             } else {
-                assert_eq!( $b2 * $b1, -$b3);
-                assert_eq!(-$b2 * $b1,  $b3);
-                assert_eq!( $b2 *-$b1,  $b3);
-                assert_eq!(-$b2 *-$b1, -$b3);
+                assert_eq!($b2 * $b1, -$b3);
+                assert_eq!(-$b2 * $b1, $b3);
+                assert_eq!($b2 * -$b1, $b3);
+                assert_eq!(-$b2 * -$b1, -$b3);
             }
-
-        }
+        };
     }
 
     #[test]
     fn mul() {
-
         test_mul!(e1*e1 == e; true);
         test_mul!(e2*e2 == e; true);
         test_mul!(e3*e3 == e; true);
@@ -963,19 +1002,17 @@ mod tests {
         test_mul!(e13*e123 ==  e2; true);
         test_mul!(e23*e123 == -e1; true);
 
-        assert_eq!(e1*e2*e3,  e123);
-        assert_eq!(e2*e1*e3, -e123);
-        assert_eq!(e2*e3*e1,  e123);
-        assert_eq!(e3*e2*e1, -e123);
-        assert_eq!(e3*e1*e2,  e123);
-        assert_eq!(e1*e3*e2, -e123);
-
+        assert_eq!(e1 * e2 * e3, e123);
+        assert_eq!(e2 * e1 * e3, -e123);
+        assert_eq!(e2 * e3 * e1, e123);
+        assert_eq!(e3 * e2 * e1, -e123);
+        assert_eq!(e3 * e1 * e2, e123);
+        assert_eq!(e1 * e3 * e2, -e123);
     }
 
     #[test]
     fn one() {
-
-        let one = BasisBlade::one();
+        let one:BasisBlade = BasisBlade::one();
 
         macro_rules! test_one {
             ($($e:ident)*) => {
@@ -983,8 +1020,7 @@ mod tests {
             }
         }
 
-        test_one!(e e1 e2 e3 e4 e12 e13 e14 e23 e24 e34 e123 e124 e134 e234 e1234);
-
+         test_one!(e e1 e2 e3 e4 e12 e13 e14 e23 e24 e34 e123 e124 e134 e234 e1234);
     }
 
     #[test]
@@ -1008,7 +1044,6 @@ mod tests {
 
     #[test]
     fn div() {
-
         macro_rules! test_div {
             ($($e:ident)*) => {
                 $(assert_eq!($e/$e, e);)*
@@ -1016,14 +1051,10 @@ mod tests {
         }
 
         test_div!(e e1 e2 e3 e4 e12 e13 e14 e23 e24 e34 e123 e124 e134 e234 e1234);
-
     }
-
-
 
     #[test]
     fn basis() {
-
         // for n in 0..=6 {
         //     println!("\nn={}", n);
         //     for g in 0..=n {
@@ -1036,32 +1067,34 @@ mod tests {
         //     }
         // }
 
-        assert_eq!(e, BasisBlade::basis_blade(0,0,0));
+        assert_eq!(e, BasisBlade::basis_blade(0, 0, 0));
 
-        assert_eq!(e,  BasisBlade::basis_blade(1,0,0));
-        assert_eq!(e1, BasisBlade::basis_blade(1,1,0));
+        assert_eq!(e, BasisBlade::basis_blade(1, 0, 0));
+        assert_eq!(e1, BasisBlade::basis_blade(1, 1, 0));
 
-        assert_eq!(e,   BasisBlade::basis_blade(2,0,0));
-        assert_eq!(e1,  BasisBlade::basis_blade(2,1,0));
-        assert_eq!(e2,  BasisBlade::basis_blade(2,1,1));
-        assert_eq!(e12, BasisBlade::basis_blade(2,2,0));
+        assert_eq!(e, BasisBlade::basis_blade(2, 0, 0));
+        assert_eq!(e1, BasisBlade::basis_blade(2, 1, 0));
+        assert_eq!(e2, BasisBlade::basis_blade(2, 1, 1));
+        assert_eq!(e12, BasisBlade::basis_blade(2, 2, 0));
 
-        assert_eq!(e,     BasisBlade::basis_blade(3,0,0));
-        assert_eq!(e1,    BasisBlade::basis_blade(3,1,0));
-        assert_eq!(e2,    BasisBlade::basis_blade(3,1,1));
-        assert_eq!(e3,    BasisBlade::basis_blade(3,1,2));
-        assert_eq!(e2*e3, BasisBlade::basis_blade(3,2,0));
-        assert_eq!(e3*e1, BasisBlade::basis_blade(3,2,1));
-        assert_eq!(e1*e2, BasisBlade::basis_blade(3,2,2));
-        assert_eq!(e123,  BasisBlade::basis_blade(3,3,0));
-
+        assert_eq!(e, BasisBlade::basis_blade(3, 0, 0));
+        assert_eq!(e1, BasisBlade::basis_blade(3, 1, 0));
+        assert_eq!(e2, BasisBlade::basis_blade(3, 1, 1));
+        assert_eq!(e3, BasisBlade::basis_blade(3, 1, 2));
+        assert_eq!(e2 * e3, BasisBlade::basis_blade(3, 2, 0));
+        assert_eq!(e3 * e1, BasisBlade::basis_blade(3, 2, 1));
+        assert_eq!(e1 * e2, BasisBlade::basis_blade(3, 2, 2));
+        assert_eq!(e123, BasisBlade::basis_blade(3, 3, 0));
     }
 
     #[test]
     fn basis_rule_1() {
         for n in 0..BasisBlade::MAX_DIM {
             for i in 0..n {
-                assert_eq!(BasisBlade::basis_blade(n,1,i), BasisBlade::basis_vector(i));
+                assert_eq!(
+                    BasisBlade::basis_blade(n, 1, i),
+                    BasisBlade::basis_vector(i)
+                );
             }
         }
     }
@@ -1069,29 +1102,28 @@ mod tests {
     #[test]
     fn basis_rule_2_3() {
         for n in 1..=16 {
-            for g in 0..=(n-1) {
-                let count = binom(n,g);
-                if 2*g <= n {
+            for g in 0..=(n - 1) {
+                let count = binom(n, g);
+                if 2 * g <= n {
                     //Rule #2
-                    let prev_count = binom(n-1,g);
+                    let prev_count = binom(n - 1, g);
                     for i in 0..prev_count {
                         assert_eq!(
-                            BasisBlade::basis_blade(n,g,i),
-                            BasisBlade::basis_blade(n-1,g,i)
+                            BasisBlade::basis_blade(n, g, i),
+                            BasisBlade::basis_blade(n - 1, g, i)
                         );
                     }
                 } else {
                     //Rule #3
-                    let prev_count = binom(n-1,n-g);
+                    let prev_count = binom(n - 1, n - g);
                     for i in prev_count..count {
                         assert_eq!(
-                            BasisBlade::basis_blade(n,g,i),
-                            BasisBlade::basis_blade(n-1,g,i-prev_count)
+                            BasisBlade::basis_blade(n, g, i),
+                            BasisBlade::basis_blade(n - 1, g, i - prev_count)
                         );
                     }
                 }
             }
-
         }
     }
 
@@ -1099,38 +1131,37 @@ mod tests {
     fn basis_rule_4_5() {
         for n in 1..=16 {
             for g in 0..=n {
-                let count = binom(n,g);
-                let ps = BasisBlade::basis_blade(n,n,0);
-                if 2*g < n {
-                    let prev_count = binom(n-1,g);
+                let count = binom(n, g);
+                let ps = BasisBlade::basis_blade(n, n, 0);
+                if 2 * g < n {
+                    let prev_count = binom(n - 1, g);
                     for i in 0..prev_count {
                         assert_eq!(
-                            BasisBlade::basis_blade(n,g,i),
-                            BasisBlade::basis_blade(n,n-g,i) / ps
+                            BasisBlade::basis_blade(n, g, i),
+                            BasisBlade::basis_blade(n, n - g, i) / ps
                         );
                     }
-                } else if 2*g == n {
-                    for i in 0..count/2 {
+                } else if 2 * g == n {
+                    for i in 0..count / 2 {
                         assert_eq!(
-                            BasisBlade::basis_blade(n,g,i),
-                            BasisBlade::basis_blade(n,g,i+count/2) / ps
+                            BasisBlade::basis_blade(n, g, i),
+                            BasisBlade::basis_blade(n, g, i + count / 2) / ps
                         );
                         assert_eq!(
-                            BasisBlade::basis_blade(n,g,i+count/2),
-                            BasisBlade::basis_blade(n,g,i) * ps
+                            BasisBlade::basis_blade(n, g, i + count / 2),
+                            BasisBlade::basis_blade(n, g, i) * ps
                         );
                     }
                 } else {
-                    let prev_count = binom(n-1,n-g);
+                    let prev_count = binom(n - 1, n - g);
                     for i in prev_count..count {
                         assert_eq!(
-                            BasisBlade::basis_blade(n,g,i),
-                            BasisBlade::basis_blade(n,n-g,i) * ps
+                            BasisBlade::basis_blade(n, g, i),
+                            BasisBlade::basis_blade(n, n - g, i) * ps
                         );
                     }
                 }
             }
-
         }
     }
 
@@ -1139,8 +1170,8 @@ mod tests {
         for n in 1..=16 {
             // println!("\nn = {}:", n);
             for g in 0..=n {
-                for i in 0..binom(n,g) {
-                    let blade = BasisBlade::basis_blade(n,g,i);
+                for i in 0..binom(n, g) {
+                    let blade = BasisBlade::basis_blade(n, g, i);
                     // print!("{:?} ", blade.get_index_sign(n));
                     assert_eq!((i, true), blade.blade_index_sign(n));
                     assert_eq!((i, false), (-blade).blade_index_sign(n));
@@ -1154,8 +1185,8 @@ mod tests {
     fn even_index() {
         for n in 1..=16 {
             // println!("\nn = {}:", n);
-            for i in 0..(1<<(n/2)) {
-                let even = BasisBlade::basis_even(n,i);
+            for i in 0..(1 << (n / 2)) {
+                let even = BasisBlade::basis_even(n, i);
                 // print!("{:?} ", even.even_index_sign(n));
                 assert_eq!((i, true), even.even_index_sign(n));
                 assert_eq!((i, false), (-even).even_index_sign(n));
@@ -1166,8 +1197,8 @@ mod tests {
     #[test]
     fn multivector_index() {
         for n in 1..=16 {
-            for i in 0..(1<<n) {
-                let mv = BasisBlade::basis(n,i);
+            for i in 0..(1 << n) {
+                let mv = BasisBlade::basis(n, i);
                 assert_eq!((i, true), mv.multivector_index_sign(n));
                 assert_eq!((i, false), (-mv).multivector_index_sign(n));
             }
@@ -1229,6 +1260,4 @@ mod tests {
             -e1234 ; 4, 0, 7, 15;
         );
     }
-
-
 }

@@ -1,4 +1,3 @@
-
 use super::*;
 
 macro_rules! wrap_involute {
@@ -18,16 +17,26 @@ macro_rules! wrap_involute {
     }
 }
 
-impl<T:AllocBlade<N,G>+Neg<Output=T>, N:Dim, G:Dim> SimpleBlade<T,N,G> {
-    wrap_involute!(RefDivRing |self| {let l=self.norm_sqrd(); self.reverse() / l} );
+impl<T: AllocBlade<N, G> + Neg<Output = T>, N: Dim, G: Dim> SimpleBlade<T, N, G> {
+    wrap_involute!(
+        RefDivRing | self | {
+            let l = self.norm_sqrd();
+            self.reverse() / l
+        }
+    );
 }
 
-impl<T:AllocBlade<N,G>+Neg<Output=T>, N:Dim, G:Dim> UnitBlade<T,N,G> { wrap_involute!(|self| self.reverse()); }
-impl<T:AllocEven<N>+Neg<Output=T>, N:Dim> Rotor<T,N> { wrap_involute!(|self| self.reverse()); }
-impl<T:AllocOdd<N>+Neg<Output=T>, N:Dim> Reflector<T,N> { wrap_involute!(|self| self.reverse()); }
+impl<T: AllocBlade<N, G> + Neg<Output = T>, N: Dim, G: Dim> UnitBlade<T, N, G> {
+    wrap_involute!(|self| self.reverse());
+}
+impl<T: AllocEven<N> + Neg<Output = T>, N: Dim> Rotor<T, N> {
+    wrap_involute!(|self| self.reverse());
+}
+impl<T: AllocOdd<N> + Neg<Output = T>, N: Dim> Reflector<T, N> {
+    wrap_involute!(|self| self.reverse());
+}
 
-impl<T:AllocVersor<N>+Neg<Output=T>, N:Dim> Versor<T,N> {
-
+impl<T: AllocVersor<N> + Neg<Output = T>, N: Dim> Versor<T, N> {
     /// Reverses the order of the vectors in each basis blade
     ///
     /// Wraps [`Even::reverse()`] and [`Odd::reverse()`]
@@ -57,5 +66,4 @@ impl<T:AllocVersor<N>+Neg<Output=T>, N:Dim> Versor<T,N> {
             Versor::Odd(r) => Versor::Odd(r.inverse()),
         }
     }
-
 }

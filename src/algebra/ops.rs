@@ -1,4 +1,3 @@
-
 use super::*;
 
 //
@@ -96,21 +95,17 @@ mod fn_impl {
 
         #[test]
         fn circle_path() {
-
-            //have to use a dyn type because every function (including closures) is a seperate type
+            //have to use a dyn type because every function (including closures) is a separate type
             type F<'a> = &'a dyn Fn(f64) -> f64;
 
             let circle = Vec2::<F>::new(&f64::cos, &f64::sin);
 
             for i in 0..360 {
-                let t = i as f64 * 2.0*std::f64::consts::PI / 360.0;
+                let t = i as f64 * 2.0 * std::f64::consts::PI / 360.0;
                 assert_eq!(circle(t), Vec2::new(t.cos(), t.sin()))
             }
-
         }
-
     }
-
 }
 
 //
@@ -120,7 +115,6 @@ mod fn_impl {
 //we do this as a macro to make it easier to do with both references and values
 macro_rules! check {
     ($self:ident, $rhs:ident, Blade) => {
-
         //for ease of use
         let (d1, d2) = ($self.dim_generic(), $rhs.dim_generic());
         let (g1, g2) = ($self.grade_generic(), $rhs.grade_generic());
@@ -129,21 +123,36 @@ macro_rules! check {
         //this check should optimize away for statically allocated blades
         //TODO: maybe have blades with same grade but different dim add together once we
         //have specialization and can use `Zero` conditionally
-        if d1!=d2 { panic!("Cannot add blades of different dimension: {}!={}", d1.value(), d2.value()); }
-        if g1!=g2 { panic!("Cannot add blades of different grade: {}!={}", g1.value(), g2.value()); }
-
+        if d1 != d2 {
+            panic!(
+                "Cannot add blades of different dimension: {}!={}",
+                d1.value(),
+                d2.value()
+            );
+        }
+        if g1 != g2 {
+            panic!(
+                "Cannot add blades of different grade: {}!={}",
+                g1.value(),
+                g2.value()
+            );
+        }
     };
 
     ($self:ident, $rhs:ident, $Ty:ident) => {
-
         //for ease of use
         let (d1, d2) = ($self.dim_generic(), $rhs.dim_generic());
 
         //if the dims or grades don't match, panic
         //this check should optimize away for statically allocated values
         //TODO: maybe allow non-equal dims in the future
-        if d1!=d2 { panic!("Cannot add values of different dimension: {}!={}", d1.value(), d2.value()); }
-
+        if d1 != d2 {
+            panic!(
+                "Cannot add values of different dimension: {}!={}",
+                d1.value(),
+                d2.value()
+            );
+        }
     };
 }
 
@@ -311,28 +320,52 @@ impl_fold!(impl<T:AllocMultivector,U:AllocMultivector,N> Product<Multivector<T,N
 //currently, this only works with static allocation, but once we have specialization and
 //can implement addition between dynamics with different dimensions, we can change that
 
-impl<T:AllocBlade<N,G>+Zero, N:DimName, G:DimName> Zero for Blade<T,N,G> {
-    fn zero() -> Self { Self::zeroed() }
-    fn is_zero(&self) -> bool { self.iter().all(|e| e.is_zero()) }
-    fn set_zero(&mut self) { self.iter_mut().for_each(|x| x.set_zero()) }
+impl<T: AllocBlade<N, G> + Zero, N: DimName, G: DimName> Zero for Blade<T, N, G> {
+    fn zero() -> Self {
+        Self::zeroed()
+    }
+    fn set_zero(&mut self) {
+        self.iter_mut().for_each(|x| x.set_zero())
+    }
+    fn is_zero(&self) -> bool {
+        self.iter().all(|e| e.is_zero())
+    }
 }
 
-impl<T:AllocEven<N>+Zero, N:DimName> Zero for Even<T,N> {
-    fn zero() -> Self { Self::zeroed() }
-    fn is_zero(&self) -> bool { self.iter().all(|e| e.is_zero()) }
-    fn set_zero(&mut self) { self.iter_mut().for_each(|x| x.set_zero()) }
+impl<T: AllocEven<N> + Zero, N: DimName> Zero for Even<T, N> {
+    fn zero() -> Self {
+        Self::zeroed()
+    }
+    fn set_zero(&mut self) {
+        self.iter_mut().for_each(|x| x.set_zero())
+    }
+    fn is_zero(&self) -> bool {
+        self.iter().all(|e| e.is_zero())
+    }
 }
 
-impl<T:AllocOdd<N>+Zero, N:DimName> Zero for Odd<T,N> {
-    fn zero() -> Self { Self::zeroed() }
-    fn is_zero(&self) -> bool { self.iter().all(|e| e.is_zero()) }
-    fn set_zero(&mut self) { self.iter_mut().for_each(|x| x.set_zero()) }
+impl<T: AllocOdd<N> + Zero, N: DimName> Zero for Odd<T, N> {
+    fn zero() -> Self {
+        Self::zeroed()
+    }
+    fn set_zero(&mut self) {
+        self.iter_mut().for_each(|x| x.set_zero())
+    }
+    fn is_zero(&self) -> bool {
+        self.iter().all(|e| e.is_zero())
+    }
 }
 
-impl<T:AllocMultivector<N>+Zero, N:DimName> Zero for Multivector<T,N> {
-    fn zero() -> Self { Self::zeroed() }
-    fn is_zero(&self) -> bool { self.iter().all(|e| e.is_zero()) }
-    fn set_zero(&mut self) { self.iter_mut().for_each(|x| x.set_zero()) }
+impl<T: AllocMultivector<N> + Zero, N: DimName> Zero for Multivector<T, N> {
+    fn zero() -> Self {
+        Self::zeroed()
+    }
+    fn set_zero(&mut self) {
+        self.iter_mut().for_each(|x| x.set_zero())
+    }
+    fn is_zero(&self) -> bool {
+        self.iter().all(|e| e.is_zero())
+    }
 }
 
 //
@@ -551,7 +584,6 @@ macro_rules! impl_mul_assign {
     }
 }
 
-
 impl_mul_assign!( Multivector<T:AllocMultivector,N> *= Blade<T:AllocBlade,N,G>; N G);
 impl_mul_assign!( Multivector<T:AllocMultivector,N> *= &'a Blade<T:AllocBlade,N,G>; N G);
 impl_mul_assign!( Multivector<T:AllocMultivector,N> *= Even<T:AllocEven,N>; N);
@@ -561,10 +593,8 @@ impl_mul_assign!( Multivector<T:AllocMultivector,N> *= &'a Odd<T:AllocOdd,N>; N)
 impl_mul_assign!( Multivector<T:AllocMultivector,N> *= Multivector<T:AllocMultivector,N>; N);
 impl_mul_assign!( Multivector<T:AllocMultivector,N> *= &'a Multivector<T:AllocMultivector,N>; N);
 
-
 impl_mul_assign!( Even<T:AllocEven,N> *= Even<T:AllocEven,N>; N);
 impl_mul_assign!( Even<T:AllocEven,N> *= &'a Even<T:AllocEven,N>; N);
-
 
 macro_rules! impl_pow {
     ($Ty:ident<T:$Alloc:ident $(,$N:ident)*>) => {

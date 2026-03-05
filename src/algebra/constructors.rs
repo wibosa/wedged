@@ -1,4 +1,3 @@
-
 use super::*;
 use crate::subspace::*;
 
@@ -68,60 +67,90 @@ macro_rules! impl_zero_basis_constructors {
     }
 }
 
-impl<T:AllocBlade<N,G>, N:Dim, G:Dim> Blade<T,N,G> {
-    impl_generic_constructors!( pub fn new(n:N, g:G) -> Self { } );
-    impl_zero_basis_constructors!( pub fn new(n:N, g:G) -> Self { } );
+impl<T: AllocBlade<N, G>, N: Dim, G: Dim> Blade<T, N, G> {
+    impl_generic_constructors!(
+        pub fn new(n: N, g: G) -> Self {}
+    );
+    impl_zero_basis_constructors!(
+        pub fn new(n: N, g: G) -> Self {}
+    );
 }
 
-impl<T:AllocSimpleBlade<N,G>, N:Dim, G:Dim> SimpleBlade<T,N,G> {
+impl<T: AllocSimpleBlade<N, G>, N: Dim, G: Dim> SimpleBlade<T, N, G> {
     impl_generic_constructors!(
-        pub fn new(n:N, g:G) -> Self {
+        pub fn new(n: N, g: G) -> Self {
             |iter| Self::from_inner_unchecked(Blade::from_iter_generic(n, g, iter))
         }
     );
 }
 
-impl<T:AllocBlade<N,G>, N:Dim, G:Dim> SimpleBlade<T,N,G> {
+impl<T: AllocBlade<N, G>, N: Dim, G: Dim> SimpleBlade<T, N, G> {
     /// Constructs a blade with all components set to [zero](Zero::zero) using a generic shape
-    pub fn zeroed_generic(n:N, g:G) -> Self where T:Zero {
+    pub fn zeroed_generic(n: N, g: G) -> Self
+    where
+        T: Zero,
+    {
         Self::from_inner_unchecked(Blade::zeroed_generic(n, g))
     }
 
     /// Returns the `i`th basis element or panics if `i` is out of range
-    pub fn basis_generic(n:N, g:G, i: usize) -> Self where T:Zero+One {
+    pub fn basis_generic(n: N, g: G, i: usize) -> Self
+    where
+        T: Zero + One,
+    {
         Self::from_inner_unchecked(Blade::basis_generic(n, g, i))
     }
 }
 
-impl<T:AllocBlade<N,G>, N:Dim, G:Dim> UnitBlade<T,N,G> {
+impl<T: AllocBlade<N, G>, N: Dim, G: Dim> UnitBlade<T, N, G> {
     /// Returns the `i`th basis element or panics if `i` is out of range
-    pub fn basis_generic(n:N, g:G, i: usize) -> Self where T:Zero+One {
+    pub fn basis_generic(n: N, g: G, i: usize) -> Self
+    where
+        T: Zero + One,
+    {
         Self::from_inner_unchecked(Blade::basis_generic(n, g, i))
     }
 }
 
-impl<T:AllocEven<N>, N:Dim> Even<T,N> {
-    impl_generic_constructors!( pub fn new(n:N) -> Self { } );
-    impl_zero_basis_constructors!( pub fn new(n:N) -> Self { } );
+impl<T: AllocEven<N>, N: Dim> Even<T, N> {
+    impl_generic_constructors!(
+        pub fn new(n: N) -> Self {}
+    );
+    impl_zero_basis_constructors!(
+        pub fn new(n: N) -> Self {}
+    );
 
     /// Uses a generic shape to construct the multiplicative identity
-    pub fn one_generic(n: N) -> Self where T:One+Zero {
+    pub fn one_generic(n: N) -> Self
+    where
+        T: One + Zero,
+    {
         Self::from_iter_generic(n, once_with(T::one).chain(repeat_with(T::zero)))
     }
-
 }
 
-impl<T:AllocOdd<N>, N:Dim> Odd<T,N> {
-    impl_generic_constructors!( pub fn new(n:N) -> Self { } );
-    impl_zero_basis_constructors!( pub fn new(n:N) -> Self { } );
+impl<T: AllocOdd<N>, N: Dim> Odd<T, N> {
+    impl_generic_constructors!(
+        pub fn new(n: N) -> Self {}
+    );
+    impl_zero_basis_constructors!(
+        pub fn new(n: N) -> Self {}
+    );
 }
 
-impl<T:AllocMultivector<N>, N:Dim> Multivector<T,N> {
-    impl_generic_constructors!( pub fn new(n:N) -> Self { } );
-    impl_zero_basis_constructors!( pub fn new(n:N) -> Self { } );
+impl<T: AllocMultivector<N>, N: Dim> Multivector<T, N> {
+    impl_generic_constructors!(
+        pub fn new(n: N) -> Self {}
+    );
+    impl_zero_basis_constructors!(
+        pub fn new(n: N) -> Self {}
+    );
 
     /// Uses a generic shape to construct the multiplicative identity
-    pub fn one_generic(n: N) -> Self where T:One+Zero {
+    pub fn one_generic(n: N) -> Self
+    where
+        T: One + Zero,
+    {
         Self::from_iter_generic(n, once_with(T::one).chain(repeat_with(T::zero)))
     }
 }
@@ -165,7 +194,7 @@ macro_rules! impl_general_constructors {
         /// ```
         /// # use wedged::algebra::*;
         ///
-        /// //computes the nth fibonnacci number
+        /// //computes the nth Fibonacci number
         /// fn fib(n: usize) -> usize {
         ///     if n <= 1 {
         ///         1
@@ -200,7 +229,7 @@ macro_rules! impl_general_constructors {
         /// ```
         /// # use wedged::algebra::*;
         ///
-        /// //4D Trivector, so 4 elements
+        /// // a 4D Trivector, so 4 elements
         /// let array = [6.28; 4];
         ///
         /// let t1 = TriVec4::from_element(6.28); //static dim, static grade
@@ -308,83 +337,89 @@ macro_rules! impl_general_zero_basis_constructors {
 }
 
 ///Constructors for statically sized blades
-impl<T:AllocBlade<N,G>, N:DimName, G:DimName> Blade<T,N,G> {
+impl<T: AllocBlade<N, G>, N: DimName, G: DimName> Blade<T, N, G> {
     impl_general_constructors!(; N::name(), G::name());
     impl_general_zero_basis_constructors!(; N::name(), G::name());
 }
-impl<T:AllocSimpleBlade<N,G>, N:DimName, G:DimName> SimpleBlade<T,N,G> {
+impl<T: AllocSimpleBlade<N, G>, N: DimName, G: DimName> SimpleBlade<T, N, G> {
     impl_general_constructors!(; N::name(), G::name());
 }
-impl<T:AllocBlade<N,G>, N:DimName, G:DimName> SimpleBlade<T,N,G> {
+impl<T: AllocBlade<N, G>, N: DimName, G: DimName> SimpleBlade<T, N, G> {
     impl_general_zero_basis_constructors!(; N::name(), G::name());
 }
 
 ///Constructors for blades with dynamic dimension
-impl<T:AllocBlade<Dyn,G>, G:DimName> Blade<T,Dyn,G> {
+impl<T: AllocBlade<Dyn, G>, G: DimName> Blade<T, Dyn, G> {
     impl_general_constructors!(n; Dyn(n), G::name());
     impl_general_zero_basis_constructors!(n; Dyn(n), G::name());
 }
-impl<T:AllocSimpleBlade<Dyn,G>, G:DimName> SimpleBlade<T,Dyn,G> {
+impl<T: AllocSimpleBlade<Dyn, G>, G: DimName> SimpleBlade<T, Dyn, G> {
     impl_general_constructors!(n; Dyn(n), G::name());
 }
-impl<T:AllocBlade<Dyn,G>, G:DimName> SimpleBlade<T,Dyn,G> {
+impl<T: AllocBlade<Dyn, G>, G: DimName> SimpleBlade<T, Dyn, G> {
     impl_general_zero_basis_constructors!(n; Dyn(n), G::name());
 }
 
 ///Constructors for blades with dynamic grade
-impl<T:AllocBlade<N,Dyn>, N:DimName> BladeN<T,N> {
+impl<T: AllocBlade<N, Dyn>, N: DimName> BladeN<T, N> {
     impl_general_constructors!(g; N::name(), Dyn(g));
     impl_general_zero_basis_constructors!(g; N::name(), Dyn(g));
 }
 
 ///Constructors for blades with dynamic dimension and grade
-impl<T:AllocBlade<Dyn,Dyn>> BladeD<T> {
+impl<T: AllocBlade<Dyn, Dyn>> BladeD<T> {
     impl_general_constructors!(n,g; Dyn(n), Dyn(g));
     impl_general_zero_basis_constructors!(n,g; Dyn(n), Dyn(g));
 }
 
 ///Constructors for statically sized rotors
-impl<T:AllocEven<N>, N:DimName> Even<T, N> {
+impl<T: AllocEven<N>, N: DimName> Even<T, N> {
     impl_general_constructors!(; N::name());
     impl_general_zero_basis_constructors!(; N::name());
 }
 
 ///Constructors for rotors with dynamic dimension
-impl<T:AllocEven<Dyn>> EvenD<T> {
+impl<T: AllocEven<Dyn>> EvenD<T> {
     impl_general_constructors!(n; Dyn(n));
     impl_general_zero_basis_constructors!(n; Dyn(n));
 
     //Constructs the multiplicative identity element using a dynamic dimension
-    pub fn one_dyn(n: usize) -> Self where T:One+Zero {
+    pub fn one_dyn(n: usize) -> Self
+    where
+        T: One + Zero,
+    {
         Self::one_generic(Dyn(n))
     }
 }
 
 //Constructors for statically sized odd-values
-impl<T:AllocOdd<N>, N:DimName> Odd<T, N> {
+impl<T: AllocOdd<N>, N: DimName> Odd<T, N> {
     impl_general_constructors!(; N::name());
     impl_general_zero_basis_constructors!(; N::name());
 }
 
 //Constructors for odd values with dynamic dimension
-impl<T:AllocOdd<Dyn>> OddD<T> {
+impl<T: AllocOdd<Dyn>> OddD<T> {
     impl_general_constructors!(n; Dyn(n));
     impl_general_zero_basis_constructors!(n; Dyn(n));
 }
 
 ///Constructors for statically sized rotors
-impl<T:AllocMultivector<N>, N:DimName> Multivector<T, N> {
+impl<T: AllocMultivector<N>, N: DimName> Multivector<T, N> {
     impl_general_constructors!(; N::name());
     impl_general_zero_basis_constructors!(; N::name());
 }
 
 ///Constructors for rotors with dynamic dimension
-impl<T:AllocMultivector<Dyn>> MultivectorD<T> {
+impl<T: AllocMultivector<Dyn>> MultivectorD<T> {
     impl_general_constructors!(n; Dyn(n));
     impl_general_zero_basis_constructors!(n; Dyn(n));
 
     //Constructs the multiplicative identity element using a dynamic dimension
-    pub fn one_dyn(n: usize) -> Self where T:One+Zero {
+    pub fn one_dyn(n: usize) -> Self
+    where
+        T: One + Zero,
+    {
         Self::one_generic(Dyn(n))
     }
 }
@@ -405,7 +440,7 @@ macro_rules! impl_new {
     };
 }
 
-impl_new!{
+impl_new! {
 
     Vec1::new(x);
     Vec2::new(x,y);
@@ -450,8 +485,7 @@ impl_new!{
 
 }
 
-impl<T:AllocBlade<N,U0>, N:DimName> Scalar<T,N> {
-
+impl<T: AllocBlade<N, U0>, N: DimName> Scalar<T, N> {
     /// Creates a new `Scalar` directly from its component
     ///
     /// ```
@@ -464,34 +498,34 @@ impl<T:AllocBlade<N,U0>, N:DimName> Scalar<T,N> {
     /// assert_eq!(s.value, x);
     /// ```
     ///
-    pub fn new(x:T) -> Self {
+    pub fn new(x: T) -> Self {
         Self::from_iterator(std::iter::once(x))
     }
-
 }
 
-impl<T:AllocBlade<N,N>, N:DimName> PsuedoScalar<T,N> {
-
-    /// Creates a psuedoscalar directly from its component
+impl<T: AllocBlade<N, N>, N: DimName> PseudoScalar<T, N> {
+    /// Creates a pseudoscalar directly from its component
     ///
     /// ```
     /// use wedged::algebra::*;
     /// use wedged::base::U3;
     ///
     /// let x = 6.2831;
-    /// let s = Blade::<_,U3,U3>::new_psuedoscalar(x);
+    /// let s = Blade::<_,U3,U3>::new_pseudoscalar(x);
     ///
     /// assert_eq!(s.value, x);
     /// assert_eq!(s.grade(), 3);
     /// ```
     ///
-    pub fn new_psuedoscalar(x:T) -> Self {
+    pub fn new_pseudoscalar(x: T) -> Self {
         Self::from_iterator(std::iter::once(x))
     }
 
-    /// Returns the unit psuedoscalar in dimension `N`
-    pub fn unit_psuedoscalar() -> Self where T:One {
+    /// Returns the unit pseudoscalar in dimension `N`
+    pub fn unit_pseudoscalar() -> Self
+    where
+        T: One,
+    {
         Self::from_iterator(repeat_with(|| T::one()))
     }
-
 }
